@@ -7,7 +7,7 @@ See [README.md](README.md) for the scripts, addresses and logins. The services a
 
 | Folder                      | Used by                                                                 |
 |-----------------------------|-------------------------------------------------------------------------|
-| `docker`                    | Docker Compose. `docker/kibana` and `docker/vault` also seed Kubernetes |
+| `docker`                    | Docker Compose. `docker/vault` also seeds Kubernetes                    |
 | `k8s/infra`, `k8s/services` | The plain manifests and Argo CD                                         |
 | `k8s/istio`                 | Istio's add-ons and tracing, only with the plain manifests              |
 | `helm`                      | Values and local charts for the Helm setup                              |

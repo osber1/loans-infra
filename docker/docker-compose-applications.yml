@@ -14,9 +14,6 @@ services:
       options:
         # The Collector keeps only tagged containers and takes the service name from the tag
         tag: "{{.Name}}"
-    labels:
-      collect_logs_with_filebeat: "true"
-      decode_log_event_to_json_object: "true"
 
   risk-checker:
     container_name: risk-checker
@@ -30,9 +27,6 @@ services:
       driver: json-file
       options:
         tag: "{{.Name}}"
-    labels:
-      collect_logs_with_filebeat: "true"
-      decode_log_event_to_json_object: "true"
 
   notification-service:
     container_name: notification-service
@@ -47,6 +41,3 @@ services:
       driver: json-file
       options:
         tag: "{{.Name}}"
-    labels:
-      collect_logs_with_filebeat: "true"
-      decode_log_event_to_json_object: "true"

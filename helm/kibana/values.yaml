@@ -1,5 +1,0 @@
-image: kibana:9.6.0
-elasticsearchUrl: http://elasticsearch.loans.svc.cluster.local:9200
-
-ingress:
-  hostname: kibana.osber.io

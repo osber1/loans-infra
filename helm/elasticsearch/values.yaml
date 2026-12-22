@@ -1,4 +1,0 @@
-image: elasticsearch:9.6.0
-initImage: busybox:1.38.0
-javaOpts: "-Xms512m -Xmx512m"
-storage: 5Gi

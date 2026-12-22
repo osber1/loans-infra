@@ -13,10 +13,7 @@ kubectl label namespace loans istio-injection=disabled --overwrite
 kubectl apply -f ../helm/grafana-dashboard.yaml
 kubectl apply -f ../helm/rabbitmq-definitions.yaml
 
-helm upgrade --install elasticsearch ../helm/elasticsearch -n loans
-helm upgrade --install fluent-bit fluent-bit --repo https://fluent.github.io/helm-charts --version 0.59.1 --values ../helm/fluent-bit-values.yml -n loans
 helm upgrade --install grafana grafana --repo https://grafana-community.github.io/helm-charts --version 15.5.2 --values ../helm/grafana-values.yml -n loans
-helm upgrade --install kibana ../helm/kibana -n loans
 helm upgrade --install loki loki --repo https://grafana-community.github.io/helm-charts --version 22.6.0 --values ../helm/loki-values.yml -n loans
 helm upgrade --install mailpit ../helm/mailpit -n loans
 helm upgrade --install otel-collector opentelemetry-collector --repo https://open-telemetry.github.io/opentelemetry-helm-charts --version 0.185.0 --values ../helm/otel-collector-values.yml -n loans

@@ -16,7 +16,6 @@ Docker Compose, Kubernetes, Helm and Argo CD setups for the [loans](https://gith
 | [Vault](http://localhost:8200)                                   | [Vault](http://vault.osber.io)                                           |
 | [Prometheus](http://localhost:9090)                              | [Prometheus](http://prometheus.osber.io)                                 |
 | [Grafana](http://localhost:3000)                                 | [Grafana](http://grafana.osber.io)                                       |
-| [Kibana](http://localhost:5601)                                  | [Kibana](http://kibana.osber.io)                                         |
 |                                                                  | [Argo CD](http://argocd.osber.io)                                        |
 
 ## Logins
@@ -44,7 +43,7 @@ Run the scripts from the `scripts` folder.
 ### Kubernetes
 
 The scripts install into the local cluster `kubectl` points at, such as Rancher Desktop or minikube. Start it first, with about
-16 GB of memory. It needs a default ingress class: Rancher Desktop has one, and on minikube run `minikube addons enable ingress`.
+12 GB of memory. It needs a default ingress class: Rancher Desktop has one, and on minikube run `minikube addons enable ingress`.
 
 | Script              | Installs                                         | Also needs         |
 |---------------------|--------------------------------------------------|--------------------|
@@ -54,12 +53,8 @@ The scripts install into the local cluster `kubectl` points at, such as Rancher 
 
 * Only `./start-k8s.sh` uses Istio. The other two turn its proxies off for the `loans` namespace.
 * The Helm setup can't run next to the other two, so run `./stop-k8s.sh` before switching.
-* `./stop-k8s.sh` keeps the PostgreSQL, Elasticsearch and (except with Helm) pgAdmin data. Add `--delete-data` to delete it
-  too. Istio stays installed.
-* If a `./start-k8s.sh` setup from before Loki is installed, run `./stop-k8s.sh` before starting it again, or the old
-  Collector stays.
-* For an Argo CD setup from before Loki, run `./start-argocd.sh` again to add Loki, then
-  `kubectl rollout restart -n loans deployment/grafana`, so that Grafana loads its data source.
+* `./stop-k8s.sh` keeps the PostgreSQL and (except with Helm) pgAdmin data. Add `--delete-data` to delete it too.
+  Istio stays installed.
 * The scripts ask for your password when the `osber.io` names in `/etc/hosts` need updating. If they pick the wrong address,
   set `INGRESS_IP`.
 * Service images that already exist locally are used as they are. Run `docker pull` to get newer ones. Docker Hub has only
@@ -73,7 +68,6 @@ of every service in one trace. Logs are kept for 72 hours, or until the Loki con
 
 * In Docker only the three services are collected, on Kubernetes every container except the Collector.
 * Services started from the IDE log only to their `logs` folder.
-* Kibana still has the same logs.
 
 ## Tracing
 

@@ -1,10 +1,7 @@
 #!/bin/bash
 
 helm uninstall argocd -n loans
-helm uninstall elasticsearch -n loans
-helm uninstall fluent-bit -n loans
 helm uninstall grafana -n loans
-helm uninstall kibana -n loans
 helm uninstall loki -n loans
 helm uninstall mailpit -n loans
 helm uninstall otel-collector -n loans

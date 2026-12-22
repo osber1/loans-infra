@@ -1,6 +1,0 @@
-apiVersion: v2
-name: kibana
-description: Kibana for local use, with security disabled
-type: application
-version: 1.0.0
-appVersion: 9.6.0
