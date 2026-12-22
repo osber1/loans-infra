@@ -9,9 +9,9 @@ securityContext:
   runAsUser: 0
 
 extraVolumes:
-  - name: varlog
+  - name: varlogpods
     hostPath:
-      path: /var/log
+      path: /var/log/pods
   # The files under /var/log/pods can be links into this folder
   - name: containers
     hostPath:
@@ -23,8 +23,8 @@ extraVolumes:
       type: DirectoryOrCreate
 
 extraVolumeMounts:
-  - name: varlog
-    mountPath: /var/log
+  - name: varlogpods
+    mountPath: /var/log/pods
     readOnly: true
   - name: containers
     mountPath: /var/lib/docker/containers
@@ -68,6 +68,10 @@ config:
       include_file_path: true
       start_at: beginning
       storage: file_storage
+      # No line may be lost while Loki is unreachable: keep trying, and keep what is unsent on disk
+      retry_on_failure:
+        enabled: true
+        max_elapsed_time: 0
       operators:
         - type: container
         - type: copy
@@ -145,6 +149,10 @@ config:
     debug: null
     otlp_http:
       endpoint: http://loki:3100/otlp
+      retry_on_failure:
+        max_elapsed_time: 0
+      sending_queue:
+        storage: file_storage
     otlp_grpc:
       endpoint: tempo:4317
       tls:
