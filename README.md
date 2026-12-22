@@ -52,6 +52,7 @@ The scripts install into the local cluster `kubectl` points at, such as Rancher 
 | `./start-argocd.sh` | Argo CD, which installs the manifests from GitHub | `helm`             |
 | `./start-helm.sh`   | The Helm charts                                  | `helm`             |
 
+* Only `./start-k8s.sh` uses Istio. The other two turn its proxies off for the `loans` namespace.
 * The Helm setup can't run next to the other two, so run `./stop-k8s.sh` before switching.
 * `./stop-k8s.sh` keeps the PostgreSQL, Elasticsearch and (except with Helm) pgAdmin data. Add `--delete-data` to delete it
   too. Istio stays installed.
@@ -60,13 +61,15 @@ The scripts install into the local cluster `kubectl` points at, such as Rancher 
 * Service images that already exist locally are used as they are. Run `docker pull` to get newer ones. Docker Hub has only
   amd64 images; on Apple silicon, build them with `./gradlew bootBuildImage` in the `loans` repository.
 
-### Tracing
+## Tracing
 
-`./start-k8s.sh` makes Istio send traces to Jaeger over OpenTelemetry. Every request to the three services is traced; the
-other pods start no traces. Open the UIs with `istioctl dashboard jaeger` and `istioctl dashboard kiali`.
+In every setup the services send traces to an OpenTelemetry Collector, which stores them in Tempo. To see them, open Explore
+in Grafana and pick Tempo. A new trace takes about 30 seconds to show up in the search. Traces are kept for 72 hours, or until
+the Tempo container or pod is replaced.
 
-* `back-office.loans` is the Istio proxy of back-office, `back-office` is the application itself. The other services follow
-  the same pattern.
+* Only incoming HTTP requests start a trace, so scheduled tasks don't. `/actuator` requests, such as health checks and metric
+  scrapes, aren't traced or counted in the HTTP request metrics.
 * RabbitMQ traffic isn't HTTP, so only the applications report spans for it.
-* Prometheus' own metric scrapes show up too. Pick an operation such as `http post /api/v1/clients` to skip them.
-* The settings are in `k8s/istio/install/istio-operator.yaml` and `k8s/istio/tracing.yaml`.
+* With Istio (`./start-k8s.sh`) a trace also has the proxies' spans, listed as `back-office.loans` and so on, and
+  `istioctl dashboard kiali` shows the traces of each service.
+* The Collector drops the proxies' spans of actuator requests and Vault calls, and hides the activation token.

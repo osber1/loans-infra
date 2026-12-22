@@ -1,0 +1,21 @@
+fullnameOverride: tempo
+
+podLabels:
+  sidecar.istio.io/inject: "false"
+
+tempo:
+  tag: 3.1.2
+  retention: 72h
+  reportingEnabled: false
+  # Only the Collector sends to Tempo, over OTLP gRPC. The chart can't render without the jaeger key, so each of its
+  # protocols is removed instead
+  receivers:
+    jaeger:
+      protocols:
+        grpc: null
+        thrift_binary: null
+        thrift_compact: null
+        thrift_http: null
+    otlp:
+      protocols:
+        http: null

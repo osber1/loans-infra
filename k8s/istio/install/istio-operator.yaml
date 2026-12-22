@@ -9,7 +9,7 @@ spec:
     defaultConfig:
       tracing: {} # disables the legacy MeshConfig tracing options
     extensionProviders:
-      - name: jaeger
+      - name: otel-collector
         opentelemetry:
-          service: jaeger-collector.istio-system.svc.cluster.local
+          service: otel-collector.loans.svc.cluster.local
           port: 4317

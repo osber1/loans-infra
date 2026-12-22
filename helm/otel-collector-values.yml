@@ -1,0 +1,77 @@
+mode: deployment
+
+fullnameOverride: otel-collector
+
+image:
+  repository: otel/opentelemetry-collector-contrib
+  tag: 0.167.0
+
+podLabels:
+  sidecar.istio.io/inject: "false"
+
+ports:
+  jaeger-compact: null
+  jaeger-thrift: null
+  jaeger-grpc: null
+  zipkin: null
+
+# Merged into the chart's own config, so its parts that aren't used are set to null. health_check stays for the probes
+config:
+  receivers:
+    jaeger: null
+    prometheus: null
+    zipkin: null
+    otlp:
+      protocols:
+        grpc:
+          endpoint: 0.0.0.0:4317
+        http:
+          endpoint: 0.0.0.0:4318
+
+  processors:
+    batch: null
+    memory_limiter:
+      check_interval: 1s
+      limit_percentage: null
+      spike_limit_percentage: null
+      limit_mib: 400
+      spike_limit_mib: 100
+    # The applications trace neither actuator requests nor Vault calls, but Istio's proxies do. Neither is part of a
+    # business request
+    filter/proxies:
+      error_mode: ignore
+      traces:
+        span:
+          - IsMatch(attributes["http.url"], "^https?://[^/]+/actuator([/?]|$)")
+          - IsMatch(attributes["http.url"], "^https?://vault[.]loans[.]svc[.]cluster[.]local:8200/")
+    # A safety net: the activation link carries its token in the query string, and Tomcat quotes a token it can't decode
+    # in its error. Such a token may hold "]" or a line break, so the match runs to the last "] has been ignored"
+    transform/token:
+      error_mode: ignore
+      trace_statements:
+        - statements:
+            - replace_pattern(span.attributes["http.url"], "(^|[?&])token=[^&]*", "$${1}token=REDACTED")
+            - replace_pattern(span.attributes["url.full"], "(^|[?&])token=[^&]*", "$${1}token=REDACTED")
+            - replace_pattern(span.attributes["url.query"], "(^|[?&])token=[^&]*", "$${1}token=REDACTED")
+            - replace_pattern(span.status.message, "(?s)\\[token\\] with value \\[.*\\] has been ignored", "[token] with value [REDACTED] has been ignored")
+        - statements:
+            - replace_pattern(spanevent.attributes["exception.message"], "(?s)\\[token\\] with value \\[.*\\] has been ignored", "[token] with value [REDACTED] has been ignored")
+            - replace_pattern(spanevent.attributes["exception.stacktrace"], "(?s)\\[token\\] with value \\[.*\\] has been ignored", "[token] with value [REDACTED] has been ignored")
+
+  exporters:
+    debug: null
+    otlp_grpc:
+      endpoint: tempo:4317
+      tls:
+        insecure: true
+      sending_queue:
+        batch: {}
+
+  service:
+    pipelines:
+      logs: null
+      metrics: null
+      traces:
+        receivers: [otlp]
+        processors: [memory_limiter, filter/proxies, transform/token]
+        exporters: [otlp_grpc]
