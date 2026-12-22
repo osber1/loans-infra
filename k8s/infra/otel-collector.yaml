@@ -7,6 +7,10 @@ metadata:
     name: otel-collector
 data:
   otel-collector.yml: |-
+    extensions:
+      file_storage:
+        directory: /var/lib/otel-collector
+
     receivers:
       otlp:
         protocols:
@@ -14,6 +18,34 @@ data:
             endpoint: 0.0.0.0:4317
           http:
             endpoint: 0.0.0.0:4318
+      file_log:
+        include: [/var/log/pods/*/*/*.log]
+        # Each failed export would log more lines to export
+        exclude: [/var/log/pods/*_otel-collector-*_*/*/*.log]
+        include_file_path: true
+        start_at: beginning
+        storage: file_storage
+        operators:
+          - type: container
+          - type: copy
+            from: resource["k8s.container.name"]
+            to: resource["service.name"]
+          - type: json_parser
+            if: body startsWith "{"
+            on_error: send_quiet
+            parse_to: attributes.json
+            timestamp:
+              parse_from: attributes.json["@timestamp"]
+              layout_type: gotime
+              layout: "2006-01-02T15:04:05.999999999Z07:00"
+            severity:
+              parse_from: attributes.json.level
+          - type: trace_parser
+            if: attributes.json?.traceId != nil
+            trace_id:
+              parse_from: attributes.json.traceId
+            span_id:
+              parse_from: attributes.json.spanId
 
     processors:
       memory_limiter:
@@ -39,6 +71,20 @@ data:
           - statements:
               - replace_pattern(spanevent.attributes["exception.message"], "(?s)\\[token\\] with value \\[.*\\] has been ignored", "[token] with value [REDACTED] has been ignored")
               - replace_pattern(spanevent.attributes["exception.stacktrace"], "(?s)\\[token\\] with value \\[.*\\] has been ignored", "[token] with value [REDACTED] has been ignored")
+      transform/logs:
+        error_mode: ignore
+        log_statements:
+          - conditions:
+              - log.attributes["json"]["app"] != nil
+            statements:
+              - set(log.body, log.attributes["json"]["message"])
+              - set(log.attributes["class"], log.attributes["json"]["class"])
+              - replace_pattern(log.attributes["json"]["stack_trace"], "(?s)\\[token\\] with value \\[.*\\] has been ignored", "[token] with value [REDACTED] has been ignored")
+          - statements:
+              - replace_pattern(log.body, "(?s)\\[token\\] with value \\[.*\\] has been ignored", "[token] with value [REDACTED] has been ignored")
+              - set(log.body, Concat([log.body, log.attributes["json"]["stack_trace"]], "\n")) where log.attributes["json"]["app"] != nil and log.attributes["json"]["stack_trace"] != nil
+              - replace_pattern(log.body, "\\n$", "")
+              - delete_key(log.attributes, "json")
 
     exporters:
       otlp_grpc:
@@ -47,25 +93,31 @@ data:
           insecure: true
         sending_queue:
           batch: {}
+      otlp_http:
+        endpoint: http://loki:3100/otlp
 
     service:
+      extensions: [file_storage]
       pipelines:
         traces:
           receivers: [otlp]
           processors: [memory_limiter, filter/proxies, transform/token]
           exporters: [otlp_grpc]
+        logs:
+          receivers: [file_log]
+          processors: [memory_limiter, transform/logs]
+          exporters: [otlp_http]
 
 ---
 
 apiVersion: apps/v1
-kind: Deployment
+kind: DaemonSet
 metadata:
   namespace: loans
   name: otel-collector
   labels:
     app: otel-collector
 spec:
-  replicas: 1
   selector:
     matchLabels:
       app: otel-collector
@@ -79,6 +131,9 @@ spec:
         - name: otel-collector
           image: otel/opentelemetry-collector-contrib:0.167.0
           args: ["--config=/etc/otel-collector.yml"]
+          # Only root can read the log files
+          securityContext:
+            runAsUser: 0
           ports:
             - name: grpc-otlp
               containerPort: 4317
@@ -88,10 +143,29 @@ spec:
             - name: config
               mountPath: /etc/otel-collector.yml
               subPath: otel-collector.yml
+            - name: varlog
+              mountPath: /var/log
+              readOnly: true
+            # The files under /var/log/pods link into here on a Docker engine
+            - name: containers
+              mountPath: /var/lib/docker/containers
+              readOnly: true
+            - name: storage
+              mountPath: /var/lib/otel-collector
       volumes:
         - name: config
           configMap:
             name: otel-collector
+        - name: varlog
+          hostPath:
+            path: /var/log
+        - name: containers
+          hostPath:
+            path: /var/lib/docker/containers
+        - name: storage
+          hostPath:
+            path: /var/lib/otel-collector
+            type: DirectoryOrCreate
 
 ---
 
