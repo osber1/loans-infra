@@ -58,7 +58,7 @@ spec:
     spec:
       containers:
         - name: postgres
-          image: postgres:18.7-alpine
+          image: postgres:19.0-alpine
           imagePullPolicy: "IfNotPresent"
           ports:
             - containerPort: 5432
