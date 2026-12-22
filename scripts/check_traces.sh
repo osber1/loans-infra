@@ -62,7 +62,7 @@ bad_spans() {
        then "FAIL: Vault span: \($where)" else empty end),
       (if (.parentSpanId // "") == "" and (.name | startswith("task "))
        then "FAIL: trace started by the scheduler: \($where)" else empty end),
-      (if any(.. | strings; test("token=(?!REDACTED(&|$))"))
+      (if any(.. | strings; test("token=(?!REDACTED(&|$))|\\[token\\] with value \\[(?!REDACTED\\])"))
        then "FAIL: unredacted token: \($where)" else empty end)
     end'
 }
