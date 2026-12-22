@@ -66,9 +66,10 @@ config:
       exclude:
         - /var/log/pods/*_otel-collector-*_*/*/*.log
       include_file_path: true
+      include_file_name: false
       start_at: beginning
       storage: file_storage
-      # No line may be lost while Loki is unreachable: keep trying, and keep what is unsent on disk
+      # Never give up, here or in the exporter: by default lines are dropped when Loki stays unreachable
       retry_on_failure:
         enabled: true
         max_elapsed_time: 0
