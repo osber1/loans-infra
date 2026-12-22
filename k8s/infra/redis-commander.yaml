@@ -17,7 +17,7 @@ spec:
     spec:
       containers:
         - name: redis-commander
-          image: rediscommander/redis-commander:latest
+          image: ghcr.io/joeferner/redis-commander:1.0.2
           env:
             - name: REDIS_HOSTS
               value: local:redis:6379

@@ -10,7 +10,7 @@ metadata:
 spec:
   containers:
     - name: wget
-      image: busybox
+      image: busybox:1.38.0
       command: ['wget']
       args: ['{{ include "redis-commander.fullname" . }}:{{ .Values.service.port }}']
   restartPolicy: Never

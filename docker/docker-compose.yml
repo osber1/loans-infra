@@ -3,14 +3,14 @@ version: '3.5'
 services:
   redis:
     container_name: redis
-    image: redis:8.10.2-alpine
+    image: redis:8.12.2-alpine
     ports:
       - "6379:6379"
     restart: unless-stopped
 
   redis-commander:
     container_name: redis-commander
-    image: rediscommander/redis-commander:latest
+    image: ghcr.io/joeferner/redis-commander:1.0.2
     hostname: redis-commander
     environment:
       REDIS_HOSTS: local:redis:6379
@@ -22,7 +22,7 @@ services:
 
   postgres:
     container_name: postgres
-    image: postgres:18.6-alpine
+    image: postgres:18.7-alpine
     environment:
       POSTGRES_USER: root
       POSTGRES_PASSWORD: root
@@ -36,7 +36,7 @@ services:
 
   pgadmin:
     container_name: pgadmin
-    image: dpage/pgadmin4:9.18
+    image: dpage/pgadmin4:9.20
     environment:
       PGADMIN_DEFAULT_EMAIL: admin@admin.com
       PGADMIN_DEFAULT_PASSWORD: admin
@@ -58,7 +58,7 @@ services:
 
   rabbitmq:
     container_name: rabbitmq
-    image: rabbitmq:4.3.6-management-alpine
+    image: rabbitmq:4.4.2-management-alpine
     environment:
       RABBITMQ_NODENAME: "rabbit@staticrabbit"
     extra_hosts:
@@ -73,7 +73,7 @@ services:
 
   vault:
     container_name: vault
-    image: hashicorp/vault:2.1.1
+    image: hashicorp/vault:2.2.3
     environment:
       VAULT_DEV_ROOT_TOKEN_ID: 'super-secret-token'
     cap_add:
@@ -87,7 +87,7 @@ services:
 
   prometheus:
     container_name: prometheus
-    image: prom/prometheus:v3.15.0
+    image: prom/prometheus:v3.17.0
     volumes:
       - ./prometheus/prometheus.yml:/etc/prometheus/prometheus.yml
     ports:
@@ -96,7 +96,7 @@ services:
 
   grafana:
     container_name: grafana
-    image: grafana/grafana-oss:13.0.2
+    image: grafana/grafana:13.4.1
     environment:
       GF_SECURITY_ADMIN_USER: admin
       GF_SECURITY_ADMIN_PASSWORD: admin
@@ -113,7 +113,7 @@ services:
 
   kibana:
     container_name: kibana
-    image: kibana:9.5.3
+    image: kibana:9.6.0
     volumes:
       - ./kibana/kibana.yml:/usr/share/kibana/config/kibana.yml
     ports:
@@ -124,7 +124,7 @@ services:
 
   elasticsearch:
     container_name: elasticsearch
-    image: elasticsearch:9.5.3
+    image: elasticsearch:9.6.0
     environment:
       node.name: elasticsearch
       discovery.type: single-node
@@ -138,7 +138,7 @@ services:
 
   logstash:
     container_name: logstash
-    image: logstash:9.5.3
+    image: logstash:9.6.0
     volumes:
       - ./logstash/logstash.yml:/usr/share/logstash/config/logstash.yml
       - ./logstash/pipeline:/usr/share/logstash/pipeline
@@ -150,7 +150,7 @@ services:
 
   filebeat:
     container_name: filebeat
-    image: docker.elastic.co/beats/filebeat:9.5.3
+    image: docker.elastic.co/beats/filebeat:9.6.0
     volumes:
       - /var/lib/docker/containers:/var/lib/docker/containers:ro
       - /var/run/docker.sock:/var/run/docker.sock:ro
