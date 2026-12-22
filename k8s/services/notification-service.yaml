@@ -18,7 +18,7 @@ spec:
       containers:
         - name: notification-service
           image: osvasldas97/notification-service:1.0-SNAPSHOT
-          imagePullPolicy: Always
+          imagePullPolicy: IfNotPresent
           env:
             - name: SPRING_PROFILES_ACTIVE
               value: k8s
@@ -75,7 +75,6 @@ metadata:
   name: notification-service-ingress
   namespace: loans
 spec:
-  ingressClassName: nginx
   rules:
     - host: notifications.osber.io
       http:

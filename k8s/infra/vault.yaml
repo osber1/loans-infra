@@ -48,7 +48,6 @@ metadata:
   name: vault-ingress
   namespace: loans
 spec:
-  ingressClassName: nginx
   rules:
     - host: vault.osber.io
       http:

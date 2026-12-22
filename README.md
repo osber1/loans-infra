@@ -20,9 +20,30 @@ In this folder lays all configuration files and Argo CD setup. Other part of the
 
 ## Startup
 
-### Command Line
+Run the scripts from the `scripts` folder.
 
-Run `./start.sh` to start everything.
+### Docker
+
+* `./start.sh` starts everything.
+* `./start-infra.sh` starts only the infrastructure.
+* `./stop.sh` stops everything and removes the service images.
+
+### Kubernetes
+
+The scripts install into the local cluster `kubectl` points at, such as Rancher Desktop or minikube. Start it first, with about
+16 GB of memory. It needs a default ingress class: Rancher Desktop has one, and on minikube run `minikube addons enable ingress`.
+
+| Script              | Installs                                         | Also needs         |
+|---------------------|--------------------------------------------------|--------------------|
+| `./start-k8s.sh`    | The plain manifests, with Istio                  | `helm`, `istioctl` |
+| `./start-argocd.sh` | Argo CD, which installs the manifests from GitHub | `helm`             |
+| `./start-helm.sh`   | The Helm charts                                  | `helm`             |
+
+* The Helm setup can't run next to the other two, so run `./stop-k8s.sh` before switching.
+* `./stop-k8s.sh` keeps the PostgreSQL and Elasticsearch data. Add `--delete-data` to delete it too. Istio stays installed.
+* The scripts ask for your password when the `osber.io` names in `/etc/hosts` need updating. If they pick the wrong address,
+  set `INGRESS_IP`.
+* Service images that already exist locally are used as they are. Run `docker pull` to get newer ones.
 
 ## pgAdmin
 

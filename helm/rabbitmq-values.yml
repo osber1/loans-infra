@@ -22,7 +22,6 @@ storage:
 
 ingress:
   enabled: true
-  className: nginx
   hosts:
     - host: rabbitmq.osber.io
       paths:

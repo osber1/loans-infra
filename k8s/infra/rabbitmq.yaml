@@ -168,7 +168,6 @@ metadata:
   name: rabbitmq-ingress
   namespace: loans
 spec:
-  ingressClassName: nginx
   rules:
     - host: rabbitmq.osber.io
       http:

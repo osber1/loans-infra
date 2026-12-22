@@ -6567,7 +6567,6 @@ metadata:
   name: grafana-ingress
   namespace: loans
 spec:
-  ingressClassName: nginx
   rules:
     - host: grafana.osber.io
       http:

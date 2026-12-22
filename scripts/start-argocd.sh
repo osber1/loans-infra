@@ -1,24 +1,19 @@
 #!/bin/bash
+source "$(dirname "${BASH_SOURCE[0]}")/_cluster.sh"
 
-minikube start --memory 20000 --cpus=6 --driver=kvm2 --addons ingress
-
-sudo ./hosts_remover.sh /etc/hosts
-sudo ./hosts_populator.sh /etc/hosts $(minikube ip)
-
-sleep 30
+require_tools kubectl helm
+require_local_cluster
+require_default_ingress_class
+require_no_helm_setup
+update_hosts
 
 kubectl apply -f ../k8s/infra/_namespace-loans.yaml
 helm upgrade --install argocd argo-cd --repo https://argoproj.github.io/argo-helm --version 10.20.12 --values ../helm/argocd-values.yml -n loans --wait
 
-sleep 10
-
 kubectl apply -f ../argo-cd-applications/infra
-
-./seed_vault.sh vault.osber.io
-./seed_kibana.sh kibana.osber.io create_data_view-k8s-1.json
-./seed_kibana.sh kibana.osber.io create_data_view-k8s-2.json
+seed
 
 kubectl apply -f ../argo-cd-applications/services
 
-echo "ArgoCD password: $(kubectl -n loans get secret argocd-initial-admin-secret -o jsonpath="{.data.password}" | base64 -d)"
-
+echo "Argo CD: http://argocd.osber.io (admin)"
+echo "Password: $(kubectl -n loans get secret argocd-initial-admin-secret -o jsonpath="{.data.password}" | base64 -d)"

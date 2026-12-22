@@ -1,13 +1,5 @@
 #!/bin/bash
 
-if [ $# -ne 2 ]; then
-    echo "Usage: $0 <filename> <minikube_ip>"
-    exit 1
-fi
-
-filename="$1"
-minikube_ip="$2"
-
 services=(
 "back-office.osber.io"
 "risk.osber.io"
@@ -23,6 +15,16 @@ services=(
 "argocd.osber.io"
 )
 
+if [ "$1" = "--list" ]; then
+    printf '%s\n' "${services[@]}"
+    exit
+fi
+
+if [ $# -ne 2 ]; then
+    echo "Usage: $0 <filename> <ip>"
+    exit 1
+fi
+
 for service in "${services[@]}"; do
-    echo "$minikube_ip $service" >> "$filename"
+    echo "$2 $service" >> "$1"
 done

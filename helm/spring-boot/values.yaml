@@ -10,7 +10,7 @@ image:
   ## Name of the image. Value should be set on outer level
   # name: application
   tag: latest
-  pullPolicy: Always
+  pullPolicy: IfNotPresent
 
 startupProbe:
   periodSeconds: 10

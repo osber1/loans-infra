@@ -1,6 +1,5 @@
 ingress:
   enabled: true
-  ingressClassName: nginx
   hosts:
     - host: mailhog.osber.io
       paths:

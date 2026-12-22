@@ -48,7 +48,6 @@ metadata:
   name: redis-commander-ingress
   namespace: loans
 spec:
-  ingressClassName: nginx
   rules:
     - host: redis.osber.io
       http:
