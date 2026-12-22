@@ -16,7 +16,7 @@ See [README.md](README.md) for the scripts, addresses and logins. The services a
 ## Gotchas
 
 * Docker, the plain manifests and Helm each have their own copy of the settings. Change an image version, the RabbitMQ
-  definitions, the Collector or Tempo config or an environment variable in all three.
+  definitions, the Collector, Loki or Tempo config or an environment variable in all three.
 * A running Argo CD setup applies a change as soon as it is merged to `main`, and undoes manual changes in the cluster.
 * Argo CD can't test a branch. Test the manifests with `start-k8s.sh` first.
 * A new host name goes in the ingress, `scripts/hosts_populator.sh` and the README.
