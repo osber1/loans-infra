@@ -8,7 +8,7 @@ sudo ./hosts_populator.sh /etc/hosts $(minikube ip)
 sleep 30
 
 kubectl apply -f ../k8s/infra/_namespace-loans.yaml
-helm upgrade --install argocd oci://registry-1.docker.io/bitnamicharts/argo-cd --values ../helm/argocd-values.yml -n loans
+helm upgrade --install argocd argo-cd --repo https://argoproj.github.io/argo-helm --version 10.20.12 --values ../helm/argocd-values.yml -n loans --wait
 
 sleep 10
 
@@ -20,5 +20,5 @@ kubectl apply -f ../argo-cd-applications/infra
 
 kubectl apply -f ../argo-cd-applications/services
 
-echo "ArgoCD password: $(kubectl -n loans get secret argocd-secret -o jsonpath="{.data.clearPassword}" | base64 -d)"
+echo "ArgoCD password: $(kubectl -n loans get secret argocd-initial-admin-secret -o jsonpath="{.data.password}" | base64 -d)"
 

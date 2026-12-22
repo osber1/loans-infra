@@ -1,11 +1,17 @@
-nameOverride: postgres
+image:
+  tag: "18.7"
+
 fullnameOverride: postgres
 
-auth:
-  password: root
-  username: root
+settings:
+  superuser:
+    value: root
+  superuserPassword:
+    value: root
 
-primary:
-  extraEnvVars:
-    - name: POSTGRES_DB
-      value: loans
+env:
+  - name: POSTGRES_DB
+    value: loans
+
+storage:
+  requestedSize: 5Gi

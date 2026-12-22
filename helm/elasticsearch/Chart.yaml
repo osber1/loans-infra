@@ -1,0 +1,6 @@
+apiVersion: v2
+name: elasticsearch
+description: Elasticsearch for local use, with security disabled
+type: application
+version: 1.0.0
+appVersion: 9.6.0

@@ -1,11 +1,15 @@
+injector:
+  enabled: false
+
 server:
+  image:
+    tag: 2.2.3
   dev:
     enabled: true
     devRootToken: super-secret-token
   ingress:
     enabled: true
-    annotations:
-      kubernetes.io/ingress.class: nginx
+    ingressClassName: nginx
     hosts:
       - host: vault.osber.io
         paths: ["/"]

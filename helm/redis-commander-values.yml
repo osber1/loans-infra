@@ -1,10 +1,19 @@
 # https://github.com/joeferner/redis-commander/tree/master/k8s/helm-chart/redis-commander
+image:
+  tag: 1.0.2
+  pullPolicy: IfNotPresent
+
 redis:
-  host: redis-master
+  host: redis
+
+# Kubernetes sets REDIS_PORT to tcp://<ip>:6379 for a service named "redis"
+env:
+  - name: REDIS_PORT
+    value: "6379"
+
 ingress:
   enabled: true
-  annotations:
-    kubernetes.io/ingress.class: nginx
+  className: nginx
   hosts:
     - host: redis.osber.io
       paths: ["/"]
