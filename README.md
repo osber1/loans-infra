@@ -39,8 +39,6 @@ Run the scripts from the `scripts` folder.
 * `./start.sh` starts everything.
 * `./start-infra.sh` starts only the infrastructure.
 * `./stop.sh` stops everything and removes the service images.
-* A setup from before Elasticsearch was removed keeps its old containers running. Remove them with
-  `docker rm -f elasticsearch kibana logstash filebeat`, and their data with `docker volume rm docker_esdata`.
 
 ### Kubernetes
 
@@ -57,8 +55,6 @@ The scripts install into the local cluster `kubectl` points at, such as Rancher 
 * The Helm setup can't run next to the other two, so run `./stop-k8s.sh` before switching.
 * `./stop-k8s.sh` keeps the PostgreSQL and (except with Helm) pgAdmin data. Add `--delete-data` to delete it too.
   Istio stays installed.
-* A setup from before Elasticsearch was removed, from any of the three scripts, keeps the old tools. Run `./stop-k8s.sh`,
-  then start it again. `kubectl delete pvc -n loans -l app=elasticsearch` deletes the old Elasticsearch data.
 * The scripts ask for your password when the `osber.io` names in `/etc/hosts` need updating. If they pick the wrong address,
   set `INGRESS_IP`.
 * Service images that already exist locally are used as they are. Run `docker pull` to get newer ones. Docker Hub has only
