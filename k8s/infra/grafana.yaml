@@ -17,6 +17,10 @@ data:
         type: tempo
         url: http://tempo.loans.svc.cluster.local:3200
         uid: tempo
+      - name: Loki
+        type: loki
+        url: http://loki.loans.svc.cluster.local:3100
+        uid: loki
 
 ---
 

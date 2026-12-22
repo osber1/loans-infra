@@ -7,6 +7,10 @@ metadata:
     name: otel-collector
 data:
   otel-collector.yml: |-
+    extensions:
+      file_storage:
+        directory: /var/lib/otel-collector
+
     receivers:
       otlp:
         protocols:
@@ -14,6 +18,55 @@ data:
             endpoint: 0.0.0.0:4317
           http:
             endpoint: 0.0.0.0:4318
+      file_log:
+        include: [/var/log/pods/*/*/*.log]
+        exclude: [/var/log/pods/*_otel-collector-*_*/*/*.log]
+        include_file_path: true
+        include_file_name: false
+        start_at: beginning
+        storage: file_storage
+        retry_on_failure:
+          enabled: true
+          # 0 retries forever
+          max_elapsed_time: 0
+        operators:
+          - type: container
+          - type: copy
+            from: resource["k8s.container.name"]
+            to: resource["service.name"]
+          # Docker splits lines over 16 KB, and only the last piece ends in a newline. stdout and stderr share the file, so
+          # their pieces can mix
+          - type: add
+            field: attributes["log.file.path"]
+            value: EXPR(attributes["log.file.path"] + attributes["log.iostream"])
+          - type: recombine
+            # Lines with a tag come from containerd and are whole, those without a stream could not be parsed
+            if: attributes.logtag == nil and attributes["log.iostream"] != nil
+            combine_field: body
+            combine_with: ""
+            is_last_entry: body endsWith "\n"
+            source_identifier: attributes["log.file.path"]
+            overwrite_with: oldest
+            # Loki refuses lines over 256 KB
+            max_log_size: 200KiB
+          - type: remove
+            field: attributes["log.file.path"]
+          - type: json_parser
+            if: body startsWith "{"
+            on_error: send_quiet
+            parse_to: attributes.json
+            timestamp:
+              parse_from: attributes.json["@timestamp"]
+              layout_type: gotime
+              layout: "2006-01-02T15:04:05.999999999Z07:00"
+            severity:
+              parse_from: attributes.json.level
+          - type: trace_parser
+            if: attributes.json?.traceId != nil
+            trace_id:
+              parse_from: attributes.json.traceId
+            span_id:
+              parse_from: attributes.json.spanId
 
     processors:
       memory_limiter:
@@ -39,6 +92,22 @@ data:
           - statements:
               - replace_pattern(spanevent.attributes["exception.message"], "(?s)\\[token\\] with value \\[.*\\] has been ignored", "[token] with value [REDACTED] has been ignored")
               - replace_pattern(spanevent.attributes["exception.stacktrace"], "(?s)\\[token\\] with value \\[.*\\] has been ignored", "[token] with value [REDACTED] has been ignored")
+      transform/logs:
+        error_mode: ignore
+        log_statements:
+          - conditions:
+              - log.attributes["json"]["app"] != nil
+            statements:
+              - set(log.body, String(log.attributes["json"]["message"]))
+              - set(log.attributes["class"], log.attributes["json"]["class"])
+              - replace_pattern(log.attributes["json"]["stack_trace"], "(?s)\\[token\\] with value \\[.*\\] has been ignored", "[token] with value [REDACTED] has been ignored")
+          - statements:
+              - replace_pattern(log.body, "(?s)\\[token\\] with value \\[.*\\] has been ignored", "[token] with value [REDACTED] has been ignored")
+              - set(log.body, Concat([log.body, log.attributes["json"]["stack_trace"]], "\n")) where log.attributes["json"]["app"] != nil and log.attributes["json"]["stack_trace"] != nil
+              # JSON may hold & as \u0026, and \" ends the token without its backslash
+              - replace_pattern(log.body, "([?&]|\\\\u0026)token=([^\\s&\"'\\\\]|\\\\[^\\s&\"'])*", "$${1}token=REDACTED")
+              - replace_pattern(log.body, "\\n$", "")
+              - delete_key(log.attributes, "json")
 
     exporters:
       otlp_grpc:
@@ -47,25 +116,37 @@ data:
           insecure: true
         sending_queue:
           batch: {}
+      otlp_http:
+        endpoint: http://loki:3100/otlp
+        retry_on_failure:
+          max_elapsed_time: 0
+        sending_queue:
+          storage: file_storage
+          # Parallel sends arrive out of order, and Loki refuses lines an hour behind the newest
+          num_consumers: 1
 
     service:
+      extensions: [file_storage]
       pipelines:
         traces:
           receivers: [otlp]
           processors: [memory_limiter, filter/proxies, transform/token]
           exporters: [otlp_grpc]
+        logs:
+          receivers: [file_log]
+          processors: [memory_limiter, transform/logs]
+          exporters: [otlp_http]
 
 ---
 
 apiVersion: apps/v1
-kind: Deployment
+kind: DaemonSet
 metadata:
   namespace: loans
   name: otel-collector
   labels:
     app: otel-collector
 spec:
-  replicas: 1
   selector:
     matchLabels:
       app: otel-collector
@@ -79,6 +160,8 @@ spec:
         - name: otel-collector
           image: otel/opentelemetry-collector-contrib:0.167.0
           args: ["--config=/etc/otel-collector.yml"]
+          securityContext:
+            runAsUser: 0
           ports:
             - name: grpc-otlp
               containerPort: 4317
@@ -88,10 +171,29 @@ spec:
             - name: config
               mountPath: /etc/otel-collector.yml
               subPath: otel-collector.yml
+            - name: pod-logs
+              mountPath: /var/log/pods
+              readOnly: true
+            # The files under /var/log/pods link into here on a Docker engine
+            - name: containers
+              mountPath: /var/lib/docker/containers
+              readOnly: true
+            - name: storage
+              mountPath: /var/lib/otel-collector
       volumes:
         - name: config
           configMap:
             name: otel-collector
+        - name: pod-logs
+          hostPath:
+            path: /var/log/pods
+        - name: containers
+          hostPath:
+            path: /var/lib/docker/containers
+        - name: storage
+          hostPath:
+            path: /var/lib/otel-collector
+            type: DirectoryOrCreate
 
 ---
 

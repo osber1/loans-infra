@@ -56,10 +56,24 @@ The scripts install into the local cluster `kubectl` points at, such as Rancher 
 * The Helm setup can't run next to the other two, so run `./stop-k8s.sh` before switching.
 * `./stop-k8s.sh` keeps the PostgreSQL, Elasticsearch and (except with Helm) pgAdmin data. Add `--delete-data` to delete it
   too. Istio stays installed.
+* If a `./start-k8s.sh` setup from before Loki is installed, run `./stop-k8s.sh` before starting it again, or the old
+  Collector stays.
+* For an Argo CD setup from before Loki, run `./start-argocd.sh` again to add Loki, then
+  `kubectl rollout restart -n loans deployment/grafana`, so that Grafana loads its data source.
 * The scripts ask for your password when the `osber.io` names in `/etc/hosts` need updating. If they pick the wrong address,
   set `INGRESS_IP`.
 * Service images that already exist locally are used as they are. Run `docker pull` to get newer ones. Docker Hub has only
   amd64 images; on Apple silicon, build them with `./gradlew bootBuildImage` in the `loans` repository.
+
+## Logs
+
+In every setup the Collector also reads the container logs and sends them to Loki. To see them, open Explore in Grafana and
+pick Loki. `{service_name="back-office"}` shows one service's lines, and `{service_name=~".+"} | trace_id="<trace ID>"` those
+of every service in one trace. Logs are kept for 72 hours, or until the Loki container or pod is replaced.
+
+* In Docker only the three services are collected, on Kubernetes every container except the Collector.
+* Services started from the IDE log only to their `logs` folder.
+* Kibana still has the same logs.
 
 ## Tracing
 

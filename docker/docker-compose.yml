@@ -125,13 +125,27 @@ services:
     container_name: otel-collector
     image: otel/opentelemetry-collector-contrib:0.167.0
     command: ["--config=/etc/otel-collector.yml"]
+    user: "0"
     volumes:
       - ./otel-collector/otel-collector.yml:/etc/otel-collector.yml:ro
+      - /var/lib/docker/containers:/var/lib/docker/containers:ro
+      - otel-collector:/var/lib/otel-collector
     ports:
       - "4317:4317"
       - "4318:4318"
     depends_on:
       - tempo
+      - loki
+    restart: unless-stopped
+
+  loki:
+    container_name: loki
+    image: grafana/loki:3.7.11
+    command: ["-config.file=/etc/loki/loki.yml"]
+    volumes:
+      - ./loki/loki.yml:/etc/loki/loki.yml:ro
+    ports:
+      - "3100:3100"
     restart: unless-stopped
 
   kibana:
@@ -187,3 +201,4 @@ volumes:
   pgadmin:
   vault:
   esdata:
+  otel-collector:

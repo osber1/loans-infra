@@ -9,6 +9,11 @@ services:
     ports:
       - "8080:8080"
     restart: unless-stopped
+    logging:
+      driver: json-file
+      options:
+        # The Collector keeps only tagged containers and takes the service name from the tag
+        tag: "{{.Name}}"
     labels:
       collect_logs_with_filebeat: "true"
       decode_log_event_to_json_object: "true"
@@ -21,6 +26,10 @@ services:
     ports:
       - "8081:8081"
     restart: unless-stopped
+    logging:
+      driver: json-file
+      options:
+        tag: "{{.Name}}"
     labels:
       collect_logs_with_filebeat: "true"
       decode_log_event_to_json_object: "true"
@@ -34,6 +43,10 @@ services:
     ports:
       - "8082:8082"
     restart: unless-stopped
+    logging:
+      driver: json-file
+      options:
+        tag: "{{.Name}}"
     labels:
       collect_logs_with_filebeat: "true"
       decode_log_event_to_json_object: "true"
