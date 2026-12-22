@@ -52,6 +52,7 @@ The scripts install into the local cluster `kubectl` points at, such as Rancher 
 | `./start-argocd.sh` | Argo CD, which installs the manifests from GitHub | `helm`             |
 | `./start-helm.sh`   | The Helm charts                                  | `helm`             |
 
+* Only `./start-k8s.sh` uses Istio. The other two turn its proxies off for the `loans` namespace.
 * The Helm setup can't run next to the other two, so run `./stop-k8s.sh` before switching.
 * `./stop-k8s.sh` keeps the PostgreSQL, Elasticsearch and (except with Helm) pgAdmin data. Add `--delete-data` to delete it
   too. Istio stays installed.
