@@ -104,6 +104,8 @@ exporters:
       max_elapsed_time: 0
     sending_queue:
       storage: file_storage
+      # Parallel sends arrive out of order, and Loki refuses lines an hour behind the newest
+      num_consumers: 1
 
 service:
   extensions: [file_storage]
