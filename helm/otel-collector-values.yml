@@ -15,7 +15,7 @@ ports:
   jaeger-grpc: null
   zipkin: null
 
-# Merged into the chart's own config, so its parts that aren't used are set to null. health_check stays for the probes
+# null removes the chart's defaults. health_check stays for the probes
 config:
   receivers:
     jaeger: null
@@ -36,16 +36,14 @@ config:
       spike_limit_percentage: null
       limit_mib: 400
       spike_limit_mib: 100
-    # The applications trace neither actuator requests nor Vault calls, but Istio's proxies do. Neither is part of a
-    # business request
+    # Only Istio's proxies report these
     filter/proxies:
       error_mode: ignore
       traces:
         span:
           - IsMatch(attributes["http.url"], "^https?://[^/]+/actuator([/?]|$)")
           - IsMatch(attributes["http.url"], "^https?://vault[.]loans[.]svc[.]cluster[.]local:8200/")
-    # A safety net: the activation link carries its token in the query string, and Tomcat quotes a token it can't decode
-    # in its error. Such a token may hold "]" or a line break, so the match runs to the last "] has been ignored"
+    # Tomcat quotes a token it can't decode, which may hold "]", so the match runs to the last "] has been ignored"
     transform/token:
       error_mode: ignore
       trace_statements:

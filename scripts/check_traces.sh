@@ -1,5 +1,4 @@
 #!/bin/bash
-# Usage: ./check_traces.sh <tempo-url>, after the acceptance test
 set -euo pipefail
 
 TEMPO="${1:?Usage: $0 <tempo-url>}"
@@ -23,7 +22,6 @@ search() {
     jq -r --argjson from "$((now - WINDOW))" '.traces[]? | select((.startTimeUnixNano[0:-9] | tonumber) >= $from) | .traceID'
 }
 
-# A new trace takes over 30 seconds to become searchable, so this polls.
 # One matching trace is enough: overlapping registrations can put an email into the other one's trace.
 expect_trace() {
   local operation=$1 other=$2 attempt ours theirs id
@@ -42,7 +40,7 @@ expect_trace() {
   return 1
 }
 
-# Prints one line per span that must not be stored, without the URL, which may hold a token
+# Leaves out the URL, which may hold a token
 bad_spans() {
   jq -rs --arg id "$1" '
     def actuator: test("^(https?://[^/]+)?/actuator([/?]|$)");
@@ -76,7 +74,6 @@ failed=0
 expect_trace "http post /api/v1/clients" notification-service || failed=1
 expect_trace "http post /api/v1/loans" risk-checker || failed=1
 
-# Polling can't show that no more spans are coming, so wait until all sent before the start are searchable
 while ((SECONDS < SEARCH_DELAY)); do sleep 1; done
 
 ids=$(search '{}') || {
