@@ -40,7 +40,7 @@ The scripts install into the local cluster `kubectl` points at, such as Rancher 
 | `./start-helm.sh`   | The Helm charts                                  | `helm`             |
 
 * The Helm setup can't run next to the other two, so run `./stop-k8s.sh` before switching.
-* `./stop-k8s.sh` keeps the PostgreSQL and Elasticsearch data. Add `--delete-data` to delete it too. Istio stays installed.
+* `./stop-k8s.sh` keeps the PostgreSQL, Elasticsearch and (except with Helm) pgAdmin data. Add `--delete-data` to delete it too. Istio stays installed.
 * The scripts ask for your password when the `osber.io` names in `/etc/hosts` need updating. If they pick the wrong address,
   set `INGRESS_IP`.
 * Service images that already exist locally are used as they are. Run `docker pull` to get newer ones.
