@@ -70,9 +70,3 @@ other pods start no traces. Open the UIs with `istioctl dashboard jaeger` and `i
 * RabbitMQ traffic isn't HTTP, so only the applications report spans for it.
 * Prometheus' own metric scrapes show up too. Pick an operation such as `http post /api/v1/clients` to skip them.
 * The settings are in `k8s/istio/install/istio-operator.yaml` and `k8s/istio/tracing.yaml`.
-
-## Upgrading from PostgreSQL 18
-
-PostgreSQL 19 can't read a volume written by 18: it stops with `database files are incompatible with server` and leaves the
-data as it was. If you don't need the data, delete the volume. Otherwise follow the
-[migration steps](https://github.com/osber1/loans-infra/blob/f0cc1e7e3e2065444d49fd0ebe1fb9cbac75ce21/README.md#upgrading-postgresql-18-to-19).
