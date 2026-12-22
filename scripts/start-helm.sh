@@ -10,8 +10,7 @@ update_hosts
 kubectl apply -f ../k8s/infra/_namespace-loans.yaml
 # Where Istio is installed, its proxies would tell the services not to record any request
 kubectl label namespace loans istio-injection=disabled --overwrite
-kubectl apply -f ../helm/grafana-dashboard.yaml
-kubectl apply -f ../helm/rabbitmq-definitions.yaml
+kubectl apply -k ../shared
 
 helm upgrade --install grafana grafana --repo https://grafana-community.github.io/helm-charts --version 15.5.2 --values ../helm/grafana-values.yml -n loans
 helm upgrade --install loki loki --repo https://grafana-community.github.io/helm-charts --version 22.6.0 --values ../helm/loki-values.yml -n loans

@@ -1,0 +1,17 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: loans
+
+# The manifests and Helm values use the plain names
+generatorOptions:
+  disableNameSuffixHash: true
+
+configMapGenerator:
+  - name: grafana-dashboards
+    files:
+      - grafana/dashboards/dashboard.yml
+      - grafana/dashboards/jvm-micrometer.json
+      - grafana/dashboards/spring-boot.json
+  - name: rabbitmq-definitions
+    files:
+      - rabbitmq/definitions.json

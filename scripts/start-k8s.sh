@@ -9,6 +9,8 @@ require_no_helm_setup
 istioctl install -f ../k8s/istio/install/istio-operator.yaml -y
 update_hosts
 
+kubectl apply -f ../k8s/infra/_namespace-loans.yaml
+kubectl apply -k ../shared
 kubectl apply -f ../k8s/infra
 kubectl apply -f ../k8s/istio
 seed

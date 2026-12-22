@@ -1,5 +1,3 @@
-version: '3.5'
-
 services:
   back-office:
     container_name: back-office
