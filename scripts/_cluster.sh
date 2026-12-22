@@ -1,4 +1,3 @@
-# Shared by the Kubernetes scripts: source it, don't run it.
 set -euo pipefail
 cd "$(dirname "${BASH_SOURCE[0]}")"
 
@@ -14,7 +13,6 @@ require_tools() {
   done
 }
 
-# These scripts install into, and remove from, whatever cluster kubectl points at
 require_local_cluster() {
   local context
   context=$(kubectl config current-context) || fail "kubectl has no current context. Start your cluster first."
@@ -38,7 +36,6 @@ ingress_ip() {
     return
   fi
   local ip
-  # The ingress controller's load balancer if it has one, otherwise the node
   ip=$(kubectl get service -A -o jsonpath='{range .items[?(@.spec.type=="LoadBalancer")]}{.metadata.namespace}{" "}{.status.loadBalancer.ingress[0].ip}{.status.loadBalancer.ingress[0].hostname}{"\n"}{end}' |
     awk '$1 != "istio-system" && $2 != "" && !found++ { print $2 }')
   [[ "$ip" == "localhost" ]] && ip=127.0.0.1

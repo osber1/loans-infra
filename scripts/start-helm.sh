@@ -11,7 +11,6 @@ kubectl apply -f ../k8s/infra/_namespace-loans.yaml
 kubectl apply -f ../helm/grafana-dashboard.yaml
 kubectl apply -f ../helm/rabbitmq-definitions.yaml
 
-# Install Helm services
 helm upgrade --install elasticsearch ../helm/elasticsearch -n loans
 helm upgrade --install fluent-bit fluent-bit --repo https://fluent.github.io/helm-charts --version 0.59.1 --values ../helm/fluent-bit-values.yml -n loans
 helm upgrade --install grafana grafana --repo https://grafana-community.github.io/helm-charts --version 15.5.2 --values ../helm/grafana-values.yml -n loans

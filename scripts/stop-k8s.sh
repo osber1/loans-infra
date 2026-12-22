@@ -1,6 +1,4 @@
 #!/bin/bash
-# Removes whichever Kubernetes setup is installed (plain, Argo CD or Helm).
-# The PostgreSQL and Elasticsearch volumes are kept unless --delete-data is given.
 source "$(dirname "${BASH_SOURCE[0]}")/_cluster.sh"
 
 delete_data=false
