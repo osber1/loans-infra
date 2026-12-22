@@ -14,6 +14,10 @@ spec:
     metadata:
       labels:
         app: back-office
+        trace-every-request: "true"
+      annotations:
+        # Spans go straight to Jaeger; through the proxy, every export would be traced as well
+        traffic.sidecar.istio.io/excludeOutboundPorts: "4318"
     spec:
       containers:
         - name: back-office
@@ -22,6 +26,10 @@ spec:
           env:
             - name: SPRING_PROFILES_ACTIVE
               value: k8s
+          envFrom:
+            - configMapRef:
+                name: tracing
+                optional: true
           ports:
             - name: service-port
               containerPort: 8080
@@ -61,7 +69,8 @@ spec:
   selector:
     app: back-office
   ports:
-    - protocol: TCP
+    - name: http
+      protocol: TCP
       port: 8080
       targetPort: 8080
 

@@ -156,9 +156,9 @@ spec:
     - port: 15672
       name: http
     - port: 5672
-      name: amqp
+      name: tcp-amqp
     - port: 15692
-      name: prometheus
+      name: http-prometheus
 
 ---
 

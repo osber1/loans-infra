@@ -144,7 +144,9 @@ data:
       prometheus:
         enabled: true
       tracing:
-        enabled: false
+        enabled: true
+        internal_url: http://tracing.istio-system:16685/jaeger
+        use_grpc: true
     identity:
       cert_file: ""
       private_key_file: ""
