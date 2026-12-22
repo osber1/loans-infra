@@ -66,8 +66,8 @@ In every setup the services send traces to an OpenTelemetry Collector, which sto
 in Grafana and pick Tempo. A new trace takes about 30 seconds to show up in the search. Traces are kept for 72 hours, or until
 the Tempo container or pod is replaced.
 
-* Only incoming HTTP requests start a trace, so scheduled tasks don't. Health checks and metric scrapes aren't traced, and
-  `/actuator` requests are also left out of the HTTP request metrics.
+* Only incoming HTTP requests start a trace, so scheduled tasks don't. `/actuator` requests, such as health checks and metric
+  scrapes, aren't traced or counted in the HTTP request metrics.
 * RabbitMQ traffic isn't HTTP, so only the applications report spans for it.
 * With Istio (`./start-k8s.sh`) a trace also has the proxies' spans, listed as `back-office.loans` and so on, and
   `istioctl dashboard kiali` shows the traces of each service.

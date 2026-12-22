@@ -36,8 +36,8 @@ There is no CI. Start each setup you changed, then run the acceptance test from 
 For Docker, leave out both `-P` options. The scripts refuse to run against a cluster that doesn't look local; don't work
 around that.
 
-After the acceptance test, check the traces with `scripts/check_traces.sh <tempo-url>`, which takes about a minute. For Docker
-the URL is `http://localhost:3200`. On Kubernetes, use the same one while
+After the acceptance test, check the traces with `scripts/check_traces.sh <tempo-url>`, which needs `jq` and takes about a
+minute. For Docker the URL is `http://localhost:3200`. On Kubernetes, use the same one while
 `kubectl port-forward -n loans service/tempo 3200` runs.
 
 ## Conventions
