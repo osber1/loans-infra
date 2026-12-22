@@ -15,20 +15,14 @@ dashboardProviders:
   dashboardproviders.yaml:
     apiVersion: 1
     providers:
-      - name: spring-boot
+      - name: services
         folder: Services
         type: file
         options:
-          path: /var/lib/grafana/dashboards/spring-boot
-      - name: jvm
-        folder: Services
-        type: file
-        options:
-          path: /var/lib/grafana/dashboards/jvm
+          path: /var/lib/grafana/dashboards/services
 
 dashboardsConfigMaps:
-  spring-boot: grafana-dashboard
-  jvm: grafana-dashboard-1
+  services: grafana-dashboards
 
 datasources:
   datasources.yaml:

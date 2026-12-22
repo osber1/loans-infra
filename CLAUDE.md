@@ -11,12 +11,14 @@ See [README.md](README.md) for the scripts, addresses and logins. The services a
 | `k8s/infra`, `k8s/services` | The plain manifests and Argo CD                                         |
 | `k8s/istio`                 | Istio's add-ons and tracing, only with the plain manifests              |
 | `helm`                      | Values and local charts for the Helm setup                              |
-| `argo-cd-applications`      | Argo CD applications, which install `k8s` from `main` on GitHub         |
+| `shared`                    | Grafana's dashboards and the RabbitMQ definitions, for every setup      |
+| `argo-cd-applications`      | Argo CD applications, which install from `main` on GitHub               |
 
 ## Gotchas
 
-* Docker, the plain manifests and Helm each have their own copy of the settings. Change an image version, the RabbitMQ
-  definitions, the Collector, Loki or Tempo config or an environment variable in all three.
+* Docker, the plain manifests and Helm each have their own copy of the settings. Change an image version, the
+  Collector, Loki or Tempo config or an environment variable in all three.
+* A new dashboard goes in `shared/grafana/dashboards` and in `shared/kustomization.yaml`.
 * A running Argo CD setup applies a change as soon as it is merged to `main`, and undoes manual changes in the cluster.
 * Argo CD can't test a branch. Test the manifests with `start-k8s.sh` first.
 * A new host name goes in the ingress, `scripts/hosts_populator.sh` and the README.

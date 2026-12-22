@@ -8,7 +8,7 @@ authentication:
     value: local-erlang-cookie
 
 extraConfigs:
-  - name: rabbitmq-load-definitions
+  - name: rabbitmq-definitions
     mountPath: /etc/rabbitmq-definitions
 
 customConfig: |
