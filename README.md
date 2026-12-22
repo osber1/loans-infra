@@ -57,7 +57,7 @@ The scripts install into the local cluster `kubectl` points at, such as Rancher 
 * `./stop-k8s.sh` keeps the PostgreSQL, Elasticsearch and (except with Helm) pgAdmin data. Add `--delete-data` to delete it
   too. Istio stays installed.
 * If a `./start-k8s.sh` setup from before Loki is installed, run `./stop-k8s.sh` before starting it again, or the old
-  Collector stays. The data is kept.
+  Collector stays.
 * The scripts ask for your password when the `osber.io` names in `/etc/hosts` need updating. If they pick the wrong address,
   set `INGRESS_IP`.
 * Service images that already exist locally are used as they are. Run `docker pull` to get newer ones. Docker Hub has only
