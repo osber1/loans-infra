@@ -28,6 +28,8 @@ spec:
               value: k8s
             - name: EMAIL_ACTIVATIONLINK
               value: http://back-office.osber.io/api/v1/clients/%s/activation?token=%s
+            - name: SPRING_MAIL_HOST
+              value: mailpit.loans.svc.cluster.local
           envFrom:
             - configMapRef:
                 name: tracing

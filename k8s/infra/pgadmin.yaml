@@ -10,36 +10,16 @@ data:
 
 ---
 
-kind: PersistentVolume
-apiVersion: v1
-metadata:
-  namespace: loans
-  name: pgadmin-pv-volume
-  labels:
-    type: local
-    app: pgadmin
-spec:
-  storageClassName: manual
-  capacity:
-    storage: 5Gi
-  accessModes:
-    - ReadWriteMany
-  hostPath:
-    path: "/var/lib/pgadmin"
-
----
-
 kind: PersistentVolumeClaim
 apiVersion: v1
 metadata:
   namespace: loans
-  name: pgadmin-pv-claim
+  name: pgadmin-data
   labels:
     app: pgadmin
 spec:
-  storageClassName: manual
   accessModes:
-    - ReadWriteMany
+    - ReadWriteOnce
   resources:
     requests:
       storage: 5Gi
@@ -55,6 +35,8 @@ metadata:
   name: pgadmin
 spec:
   replicas: 1
+  strategy:
+    type: Recreate
   selector:
     matchLabels:
       app: pgadmin
@@ -95,7 +77,7 @@ spec:
       volumes:
         - name: pgadmin-storage
           persistentVolumeClaim:
-            claimName: pgadmin-pv-claim
+            claimName: pgadmin-data
 
 ---
 

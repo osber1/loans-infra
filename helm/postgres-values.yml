@@ -1,5 +1,5 @@
 image:
-  tag: "18.7"
+  tag: "19.0"
 
 fullnameOverride: postgres
 

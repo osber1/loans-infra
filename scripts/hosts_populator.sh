@@ -9,7 +9,7 @@ services=(
 "rabbitmq.osber.io"
 "prometheus.osber.io"
 "pgadmin.osber.io"
-"mailhog.osber.io"
+"mailpit.osber.io"
 "kibana.osber.io"
 "grafana.osber.io"
 "argocd.osber.io"

@@ -22,7 +22,7 @@ services:
 
   postgres:
     container_name: postgres
-    image: postgres:18.7-alpine
+    image: postgres:19.0-alpine
     environment:
       POSTGRES_USER: root
       POSTGRES_PASSWORD: root
@@ -48,9 +48,9 @@ services:
       - postgres
     restart: unless-stopped
 
-  mailhog:
-    container_name: mailhog
-    image: mailhog/mailhog:v1.0.1
+  mailpit:
+    container_name: mailpit
+    image: axllent/mailpit:v1.35.1
     ports:
       - "8025:8025"
       - "1025:1025"

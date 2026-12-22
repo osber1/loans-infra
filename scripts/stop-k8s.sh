@@ -23,7 +23,11 @@ kubectl delete clusterrole,clusterrolebinding fluent-bit loans-prometheus --igno
 
 if $delete_data; then
   kubectl delete namespace loans --ignore-not-found
-  kubectl delete persistentvolume pgadmin-pv-volume --ignore-not-found
+  # Older installs kept pgAdmin's files in a folder that Kubernetes never clears
+  if kubectl get persistentvolume pgadmin-pv-volume >/dev/null 2>&1; then
+    kubectl delete persistentvolume pgadmin-pv-volume
+    echo "pgAdmin's old files are still in /var/lib/pgadmin on the cluster node. Delete that folder yourself if you don't need it."
+  fi
 else
   echo "Volumes that were kept:"
   kubectl get persistentvolumeclaims -n loans
