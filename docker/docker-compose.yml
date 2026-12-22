@@ -22,7 +22,7 @@ services:
 
   postgres:
     container_name: postgres
-    image: postgres:18.7-alpine
+    image: postgres:19.0-alpine
     environment:
       POSTGRES_USER: root
       POSTGRES_PASSWORD: root

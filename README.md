@@ -45,6 +45,102 @@ The scripts install into the local cluster `kubectl` points at, such as Rancher 
   set `INGRESS_IP`.
 * Service images that already exist locally are used as they are. Run `docker pull` to get newer ones.
 
+## Upgrading PostgreSQL 18 to 19
+
+PostgreSQL 19 can't read a volume written by 18. It stops with `database files are incompatible with server` and leaves the
+data as it was. If you don't need the old data, delete the volume. Otherwise move it once with the steps below, from the
+`scripts` folder. They move the `loans` database and keep the old files. If a command fails, stop there.
+
+### Docker
+
+1. Stop everything, copy the old volume to `postgres-18` and dump the database from the copy:
+
+   ```bash
+   docker compose -f ../docker/docker-compose.yml -f ../docker/docker-compose-applications.yml down
+   docker run --rm -v docker_postgres:/old:ro -v postgres-18:/data/postgres postgres:18.7-alpine cp -a /old/. /data/postgres/
+   docker run --rm -v postgres-18:/data/postgres postgres:18.7-alpine sh -c 'gosu postgres pg_ctl -D /data/postgres -w start >&2 && pg_dump -U root -Fc loans && gosu postgres pg_ctl -D /data/postgres stop >&2' > loans-18.dump
+   ```
+
+2. Only if the dump succeeded, replace the original volume with an empty one and restore into 19:
+
+   ```bash
+   docker volume rm docker_postgres
+   docker compose -f ../docker/docker-compose.yml up -d postgres
+   until docker exec postgres pg_isready -h localhost; do sleep 1; done
+   docker exec -i postgres pg_restore -h localhost -U root -d loans --single-transaction < loans-18.dump
+   ```
+
+3. Run `./start.sh`. Once you have checked the data, `docker volume rm postgres-18` removes the old copy.
+
+### Kubernetes
+
+1. Set the values for your setup. For the plain manifests or Argo CD:
+
+   ```bash
+   CLAIM=postgres-pv-claim IMAGE=postgres:18.7-alpine DIR=postgres WORKLOAD=deployment/postgres
+   ```
+
+   For Helm:
+
+   ```bash
+   CLAIM=postgres-data-postgres-0 IMAGE=postgres:18.7 DIR=pg WORKLOAD=statefulset/postgres
+   ```
+
+2. Stop everything (this keeps the volume) and start a temporary pod on it:
+
+   ```bash
+   ./stop-k8s.sh
+   kubectl apply -n loans -f - <<YAML
+   apiVersion: v1
+   kind: Pod
+   metadata:
+     name: postgres-18
+   spec:
+     containers:
+       - name: postgres
+         image: $IMAGE
+         command: ["sleep", "infinity"]
+         volumeMounts:
+           - name: data
+             mountPath: /data
+     volumes:
+       - name: data
+         persistentVolumeClaim:
+           claimName: $CLAIM
+   YAML
+   kubectl wait -n loans --for=condition=Ready pod/postgres-18 --timeout=5m
+   ```
+
+3. Dump the database and stop 18:
+
+   ```bash
+   kubectl exec -n loans postgres-18 -- sh -c "gosu postgres pg_ctl -D /data/$DIR -w start >&2 && pg_dump -U root -Fc loans && gosu postgres pg_ctl -D /data/$DIR stop >&2" > loans-18.dump
+   ```
+
+4. Only if the dump succeeded, set the old files aside and remove the pod:
+
+   ```bash
+   kubectl exec -n loans postgres-18 -- mv -T /data/$DIR /data/$DIR-18
+   kubectl delete pod -n loans postgres-18
+   ```
+
+5. Start only PostgreSQL 19. For the plain manifests or Argo CD:
+
+   ```bash
+   kubectl apply -f ../k8s/infra/postgres.yaml
+   ```
+
+   For Helm, run the `helm upgrade --install postgres` line from `start-helm.sh`.
+
+6. Restore, then run the start script of your setup:
+
+   ```bash
+   until kubectl exec -n loans $WORKLOAD -- pg_isready -h localhost; do sleep 1; done
+   kubectl exec -i -n loans $WORKLOAD -- pg_restore -h localhost -U root -d loans --single-transaction < loans-18.dump
+   ```
+
+The old files stay on the volume, in `postgres-18` or `pg-18` next to the new data directory, until you delete them.
+
 ## pgAdmin
 
 * Username: admin@admin.com
