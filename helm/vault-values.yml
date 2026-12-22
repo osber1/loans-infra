@@ -9,7 +9,6 @@ server:
     devRootToken: super-secret-token
   ingress:
     enabled: true
-    ingressClassName: nginx
     hosts:
       - host: vault.osber.io
         paths: ["/"]

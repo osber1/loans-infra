@@ -18,7 +18,7 @@ spec:
       containers:
         - name: risk-checker
           image: osvasldas97/risk-checker:1.0-SNAPSHOT
-          imagePullPolicy: Always
+          imagePullPolicy: IfNotPresent
           env:
             - name: SPRING_PROFILES_ACTIVE
               value: k8s
@@ -73,7 +73,6 @@ metadata:
   name: risk-checker-ingress
   namespace: loans
 spec:
-  ingressClassName: nginx
   rules:
     - host: risk.osber.io
       http:

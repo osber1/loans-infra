@@ -1,23 +1,18 @@
 #!/bin/bash
+source "$(dirname "${BASH_SOURCE[0]}")/_cluster.sh"
 
-minikube start --memory 20000 --cpus=6 --driver=kvm2 --addons ingress
-istioctl install -y
+require_tools kubectl helm istioctl
+require_local_cluster
+require_default_ingress_class
+require_no_helm_setup
 
-sudo ./hosts_remover.sh /etc/hosts
-sudo ./hosts_populator.sh /etc/hosts $(minikube ip)
-#sudo ./hosts_populator.sh /etc/hosts $(kubectl -n istio-system get service istio-ingressgateway -o jsonpath='{.spec.clusterIP}')
-
-sleep 20
+# Only the control plane: the cluster's own ingress controller handles incoming traffic
+istioctl install --set profile=minimal -y
+update_hosts
 
 kubectl apply -f ../k8s/infra
 kubectl apply -f ../k8s/istio
-
-#$(minikube tunnel) &
-
-./seed_vault.sh vault.osber.io
-./seed_kibana.sh kibana.osber.io create_data_view-k8s-1.json
-./seed_kibana.sh kibana.osber.io create_data_view-k8s-2.json
+seed
 
 kubectl apply -f ../k8s/services
-
-minikube dashboard
+wait_for_services

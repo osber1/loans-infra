@@ -135,7 +135,6 @@ metadata:
   name: prometheus-ingress
   namespace: loans
 spec:
-  ingressClassName: nginx
   rules:
     - host: prometheus.osber.io
       http:

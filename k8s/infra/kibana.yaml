@@ -58,7 +58,6 @@ metadata:
   name: kibana-ingress
   namespace: loans
 spec:
-  ingressClassName: nginx
   rules:
     - host: kibana.osber.io
       http:

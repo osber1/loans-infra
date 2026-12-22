@@ -56,7 +56,6 @@ metadata:
   name: mailhog-ingress
   namespace: loans
 spec:
-  ingressClassName: nginx
   rules:
     - host: mailhog.osber.io
       http:

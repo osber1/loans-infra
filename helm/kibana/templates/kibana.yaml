@@ -55,7 +55,6 @@ kind: Ingress
 metadata:
   name: kibana-ingress
 spec:
-  ingressClassName: {{ .Values.ingress.className }}
   rules:
     - host: {{ .Values.ingress.hostname }}
       http:

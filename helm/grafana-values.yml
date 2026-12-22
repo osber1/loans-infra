@@ -8,7 +8,6 @@ testFramework:
 
 ingress:
   enabled: true
-  ingressClassName: nginx
   hosts:
     - grafana.osber.io
 

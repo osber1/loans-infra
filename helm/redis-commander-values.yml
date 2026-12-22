@@ -13,7 +13,6 @@ env:
 
 ingress:
   enabled: true
-  className: nginx
   hosts:
     - host: redis.osber.io
       paths: ["/"]

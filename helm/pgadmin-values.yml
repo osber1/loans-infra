@@ -7,7 +7,6 @@ env:
 
 ingress:
   enabled: true
-  ingressClassName: nginx
   hosts:
     - host: pgadmin.osber.io
       paths:

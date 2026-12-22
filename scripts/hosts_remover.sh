@@ -5,4 +5,6 @@ if [ $# -ne 1 ]; then
     exit 1
 fi
 
-sed -i '/osber/d' "$1"
+# Written back in place, as "sed -i" differs between Linux and macOS
+remaining=$(sed '/osber\.io/d' "$1") || exit 1
+printf '%s\n' "$remaining" > "$1"

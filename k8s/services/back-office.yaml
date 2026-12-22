@@ -18,7 +18,7 @@ spec:
       containers:
         - name: back-office
           image: osvasldas97/back-office:1.0-SNAPSHOT
-          imagePullPolicy: Always
+          imagePullPolicy: IfNotPresent
           env:
             - name: SPRING_PROFILES_ACTIVE
               value: k8s
@@ -73,7 +73,6 @@ metadata:
   name: back-office-ingress
   namespace: loans
 spec:
-  ingressClassName: nginx
   rules:
     - host: back-office.osber.io
       http:

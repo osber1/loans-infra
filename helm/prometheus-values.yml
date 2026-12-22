@@ -3,7 +3,6 @@ server:
     tag: v3.17.0
   ingress:
     enabled: true
-    ingressClassName: nginx
     hosts:
       - prometheus.osber.io
 
