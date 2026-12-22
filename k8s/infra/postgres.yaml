@@ -23,25 +23,6 @@ data:
 
 ---
 
-kind: PersistentVolume
-apiVersion: v1
-metadata:
-  namespace: loans
-  name: postgres-pv-volume
-  labels:
-    type: local
-    app: postgres
-spec:
-  storageClassName: manual
-  capacity:
-    storage: 5Gi
-  accessModes:
-    - ReadWriteMany
-  hostPath:
-    path: "/mnt/data"
-
----
-
 kind: PersistentVolumeClaim
 apiVersion: v1
 metadata:
@@ -50,9 +31,8 @@ metadata:
   labels:
     app: postgres
 spec:
-  storageClassName: manual
   accessModes:
-    - ReadWriteMany
+    - ReadWriteOnce
   resources:
     requests:
       storage: 5Gi
@@ -66,6 +46,8 @@ metadata:
   name: postgres
 spec:
   replicas: 1
+  strategy:
+    type: Recreate
   selector:
     matchLabels:
       app: postgres
@@ -102,7 +84,7 @@ spec:
                   name: postgres-config
                   key: pgdata
           volumeMounts:
-            - mountPath: /var/lib/postgresql/data
+            - mountPath: /data
               name: postgredb
           resources:
             requests:
