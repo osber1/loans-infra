@@ -16,13 +16,12 @@ See [README.md](README.md) for the scripts, addresses and logins. The services a
 ## Gotchas
 
 * Docker, the plain manifests and Helm each have their own copy of the settings. Change an image version, the RabbitMQ
-  definitions or an environment variable in all three.
+  definitions, the Collector or Tempo config or an environment variable in all three.
 * A running Argo CD setup applies a change as soon as it is merged to `main`, and undoes manual changes in the cluster.
 * Argo CD can't test a branch. Test the manifests with `start-k8s.sh` first.
 * A new host name goes in the ingress, `scripts/hosts_populator.sh` and the README.
 * `k8s/istio/install` is input for `istioctl`, so it must stay out of the folder that `kubectl apply -f k8s/istio` reads.
-* The services export traces only where the `tracing` ConfigMap exists, which is only in the Istio setup.
-* `helm/redis-commander` and Istio's `grafana`, `jaeger`, `kiali` and `prometheus` files are copied from their projects. Keep
+* `helm/redis-commander` and Istio's `grafana`, `kiali` and `prometheus` files are copied from their projects. Keep
   changes there small.
 
 ## Testing a change
@@ -36,6 +35,10 @@ There is no CI. Start each setup you changed, then run the acceptance test from 
 
 For Docker, leave out both `-P` options. The scripts refuse to run against a cluster that doesn't look local; don't work
 around that.
+
+After the acceptance test, check the traces with `scripts/check_traces.sh <tempo-url>`, which takes about a minute. For Docker
+the URL is `http://localhost:3200`. On Kubernetes, use the same one while
+`kubectl port-forward -n loans service/tempo 3200` runs.
 
 ## Conventions
 
