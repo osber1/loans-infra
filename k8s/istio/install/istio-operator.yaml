@@ -1,0 +1,15 @@
+# Input for "istioctl install -f", not a cluster resource, so it is kept out of "kubectl apply -f k8s/istio".
+apiVersion: install.istio.io/v1alpha1
+kind: IstioOperator
+spec:
+  # Only the control plane: the cluster's own ingress controller handles incoming traffic
+  profile: minimal
+  meshConfig:
+    enableTracing: true
+    defaultConfig:
+      tracing: {} # disables the legacy MeshConfig tracing options
+    extensionProviders:
+      - name: jaeger
+        opentelemetry:
+          service: jaeger-collector.istio-system.svc.cluster.local
+          port: 4317

@@ -43,5 +43,5 @@ spec:
   selector:
     app: redis
   ports:
-    - name: client
+    - name: tcp-redis
       port: 6379

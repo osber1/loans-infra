@@ -37,7 +37,7 @@ spec:
   selector:
     app: redis-commander
   ports:
-    - name: client
+    - name: http
       port: 8081
 
 ---

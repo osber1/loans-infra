@@ -110,6 +110,7 @@ metadata:
     app: postgres
 spec:
   ports:
-    - port: 5432
+    - name: tcp-postgres
+      port: 5432
   selector:
     app: postgres

@@ -45,6 +45,16 @@ The scripts install into the local cluster `kubectl` points at, such as Rancher 
   set `INGRESS_IP`.
 * Service images that already exist locally are used as they are. Run `docker pull` to get newer ones.
 
+### Tracing
+
+`./start-k8s.sh` makes Istio send traces to Jaeger over OpenTelemetry. Every request to the three services is traced; the
+other pods start no traces. Open the UIs with `istioctl dashboard jaeger` and `istioctl dashboard kiali`.
+
+* `back-office.loans` is the Istio proxy of back-office, `back-office` is the application itself. The other services follow
+  the same pattern.
+* RabbitMQ traffic isn't HTTP, so only the applications report spans for it.
+* Prometheus' own metric scrapes show up too. Pick an operation such as `http post /api/v1/clients` to skip them.
+* The settings are in `k8s/istio/install/istio-operator.yaml` and `k8s/istio/tracing.yaml`.
 ## Upgrading PostgreSQL 18 to 19
 
 PostgreSQL 19 can't read a volume written by 18. It stops with `database files are incompatible with server` and leaves the
