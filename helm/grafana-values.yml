@@ -43,3 +43,7 @@ datasources:
         type: tempo
         url: http://tempo.loans:3200
         uid: tempo
+      - name: Loki
+        type: loki
+        url: http://loki.loans:3100
+        uid: loki

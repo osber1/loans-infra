@@ -1,4 +1,36 @@
-mode: deployment
+mode: daemonset
+
+# The chart gives a DaemonSet no Service by default
+service:
+  enabled: true
+
+# Only root can read the container logs
+securityContext:
+  runAsUser: 0
+
+extraVolumes:
+  - name: varlog
+    hostPath:
+      path: /var/log
+  # The files under /var/log/pods can be links into this folder
+  - name: containers
+    hostPath:
+      path: /var/lib/docker/containers
+  # How far each log file has been read, kept when the pod is replaced
+  - name: offsets
+    hostPath:
+      path: /var/lib/otel-collector
+      type: DirectoryOrCreate
+
+extraVolumeMounts:
+  - name: varlog
+    mountPath: /var/log
+    readOnly: true
+  - name: containers
+    mountPath: /var/lib/docker/containers
+    readOnly: true
+  - name: offsets
+    mountPath: /var/lib/otel-collector
 
 fullnameOverride: otel-collector
 
@@ -10,6 +42,11 @@ podLabels:
   sidecar.istio.io/inject: "false"
 
 ports:
+  # A DaemonSet would otherwise take these ports on the node
+  otlp:
+    hostPort: null
+  otlp-http:
+    hostPort: null
   jaeger-compact: null
   jaeger-thrift: null
   jaeger-grpc: null
@@ -17,7 +54,41 @@ ports:
 
 # null removes the chart's defaults. health_check stays for the probes
 config:
+  extensions:
+    file_storage:
+      directory: /var/lib/otel-collector
+
   receivers:
+    file_log:
+      include:
+        - /var/log/pods/*/*/*.log
+      # Its own log would grow with every failed export
+      exclude:
+        - /var/log/pods/*_otel-collector-*_*/*/*.log
+      include_file_path: true
+      start_at: beginning
+      storage: file_storage
+      operators:
+        - type: container
+        - type: copy
+          from: resource["k8s.container.name"]
+          to: resource["service.name"]
+        - type: json_parser
+          if: body startsWith "{"
+          on_error: send_quiet
+          parse_to: attributes.json
+          timestamp:
+            parse_from: attributes.json["@timestamp"]
+            layout_type: gotime
+            layout: "2006-01-02T15:04:05.999999999Z07:00"
+          severity:
+            parse_from: attributes.json.level
+        - type: trace_parser
+          if: attributes.json?.traceId != nil
+          trace_id:
+            parse_from: attributes.json.traceId
+          span_id:
+            parse_from: attributes.json.spanId
     jaeger: null
     prometheus: null
     zipkin: null
@@ -55,9 +126,25 @@ config:
         - statements:
             - replace_pattern(spanevent.attributes["exception.message"], "(?s)\\[token\\] with value \\[.*\\] has been ignored", "[token] with value [REDACTED] has been ignored")
             - replace_pattern(spanevent.attributes["exception.stacktrace"], "(?s)\\[token\\] with value \\[.*\\] has been ignored", "[token] with value [REDACTED] has been ignored")
+    transform/logs:
+      error_mode: ignore
+      log_statements:
+        - conditions:
+            - log.attributes["json"]["app"] != nil
+          statements:
+            - set(log.body, log.attributes["json"]["message"])
+            - set(log.attributes["class"], log.attributes["json"]["class"])
+            - replace_pattern(log.attributes["json"]["stack_trace"], "(?s)\\[token\\] with value \\[.*\\] has been ignored", "[token] with value [REDACTED] has been ignored")
+        - statements:
+            - replace_pattern(log.body, "(?s)\\[token\\] with value \\[.*\\] has been ignored", "[token] with value [REDACTED] has been ignored")
+            - set(log.body, Concat([log.body, log.attributes["json"]["stack_trace"]], "\n")) where log.attributes["json"]["app"] != nil and log.attributes["json"]["stack_trace"] != nil
+            - replace_pattern(log.body, "\\n$", "")
+            - delete_key(log.attributes, "json")
 
   exporters:
     debug: null
+    otlp_http:
+      endpoint: http://loki:3100/otlp
     otlp_grpc:
       endpoint: tempo:4317
       tls:
@@ -66,8 +153,12 @@ config:
         batch: {}
 
   service:
+    extensions: [health_check, file_storage]
     pipelines:
-      logs: null
+      logs:
+        receivers: [file_log]
+        processors: [memory_limiter, transform/logs]
+        exporters: [otlp_http]
       metrics: null
       traces:
         receivers: [otlp]
