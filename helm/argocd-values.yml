@@ -1,5 +1,11 @@
+global:
+  domain: argocd.osber.io
+
+configs:
+  params:
+    server.insecure: true
+
 server:
   ingress:
     enabled: true
-    hostname: argocd.osber.io
-  insecure: true
+    ingressClassName: nginx

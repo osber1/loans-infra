@@ -11,4 +11,4 @@ ingress:
   hostname: back-office.osber.io
 
 env:
-  REDIS_HOST: redis-master.loans.svc.cluster.local
+  REDIS_HOST: redis.loans.svc.cluster.local

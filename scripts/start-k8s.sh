@@ -19,6 +19,5 @@ kubectl apply -f ../k8s/istio
 ./seed_kibana.sh kibana.osber.io create_data_view-k8s-2.json
 
 kubectl apply -f ../k8s/services
-kubectl apply -f ../k8s/infra/prometheus.yaml
 
 minikube dashboard

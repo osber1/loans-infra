@@ -1,4 +1,5 @@
-nameOverride: pgadmin
+image:
+  tag: "9.20"
 
 env:
   email: admin@admin.com
@@ -6,8 +7,9 @@ env:
 
 ingress:
   enabled: true
+  ingressClassName: nginx
   hosts:
     - host: pgadmin.osber.io
       paths:
         - path: /
-          pathType: ImplementationSpecific
+          pathType: Prefix

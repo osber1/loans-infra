@@ -1,0 +1,6 @@
+image: kibana:9.6.0
+elasticsearchUrl: http://elasticsearch.loans.svc.cluster.local:9200
+
+ingress:
+  className: nginx
+  hostname: kibana.osber.io

@@ -78,7 +78,7 @@ spec:
             value: "1"
           livenessProbe:
             httpGet:
-              path: /favicon.png
+              path: /healthcheck
               port: http
             initialDelaySeconds: 10
             timeoutSeconds: 5

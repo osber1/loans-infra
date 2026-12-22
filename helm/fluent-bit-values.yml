@@ -1,29 +1,10 @@
-nameOverride: fluent-bit
+image:
+  tag: 5.2.2
 
-rbac:
-  create: true
-
-daemonset:
-  enabled: true
+testFramework:
+  enabled: false
 
 config:
-  customParsers: |
-    [PARSER]
-        Name        json
-        Format      json
-        Time_Keep   Off
-        Time_Key    @timestamp
-        Time_Format %Y-%m-%dT%H:%M:%S.%L%z
-        Decode_Field_As   escaped   message
-        Decode_Field_As   escaped   stack_trace
-
-    [PARSER]
-        Name        docker
-        Format      json
-        Time_Key    time
-        Time_Format %Y-%m-%dT%H:%M:%S.%L
-        Time_Keep   On
-
   inputs: |
     [INPUT]
         Name              tail

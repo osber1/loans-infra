@@ -1,32 +1,28 @@
 #!/bin/bash
 
-# Running first time
-#helm repo add hashicorp https://helm.releases.hashicorp.com
-#helm repo add runix https://helm.runix.net
-#helm repo add codecentric https://codecentric.github.io/helm-charts
-
 # Init
 minikube start --memory 20000 --cpus=6 --driver=kvm2 --addons ingress
 sudo ./hosts_remover.sh /etc/hosts
 sudo ./hosts_populator.sh /etc/hosts $(minikube ip)
 kubectl apply -f ../k8s/infra/_namespace-loans.yaml
 kubectl apply -f ../helm/grafana-dashboard.yaml
+kubectl apply -f ../helm/rabbitmq-definitions.yaml
 
 sleep 20
 
 # Install Helm services
-helm upgrade --install elasticsearch oci://registry-1.docker.io/bitnamicharts/elasticsearch -n loans
-helm upgrade --install fluent-bit oci://registry-1.docker.io/bitnamicharts/fluent-bit --values ../helm/fluent-bit-values.yml -n loans
-helm upgrade --install grafana oci://registry-1.docker.io/bitnamicharts/grafana --values ../helm/grafana-values.yml -n loans
-helm upgrade --install kibana oci://registry-1.docker.io/bitnamicharts/kibana --values ../helm/kibana-values.yml -n loans
-helm upgrade --install mailhog codecentric/mailhog --values ../helm/mailhog-values.yml -n loans
-helm upgrade --install pgadmin runix/pgadmin4 --values ../helm/pgadmin-values.yml -n loans
-helm upgrade --install postgres oci://registry-1.docker.io/bitnamicharts/postgresql --values ../helm/postgres-values.yml -n loans
-helm upgrade --install prometheus oci://registry-1.docker.io/bitnamicharts/prometheus --values ../helm/prometheus-values.yml -n loans
-helm upgrade --install rabbitmq oci://registry-1.docker.io/bitnamicharts/rabbitmq --values ../helm/rabbitmq-values.yml -n loans
-helm upgrade --install redis oci://registry-1.docker.io/bitnamicharts/redis --values ../helm/redis-values.yml -n loans
+helm upgrade --install elasticsearch ../helm/elasticsearch -n loans
+helm upgrade --install fluent-bit fluent-bit --repo https://fluent.github.io/helm-charts --version 0.59.1 --values ../helm/fluent-bit-values.yml -n loans
+helm upgrade --install grafana grafana --repo https://grafana-community.github.io/helm-charts --version 15.5.2 --values ../helm/grafana-values.yml -n loans
+helm upgrade --install kibana ../helm/kibana -n loans
+helm upgrade --install mailhog mailhog --repo https://codecentric.github.io/helm-charts --version 5.8.0 --values ../helm/mailhog-values.yml -n loans
+helm upgrade --install pgadmin pgadmin4 --repo https://helm.runix.net --version 1.72.0 --values ../helm/pgadmin-values.yml -n loans
+helm upgrade --install postgres postgres --repo https://groundhog2k.github.io/helm-charts --version 1.6.10 --values ../helm/postgres-values.yml -n loans
+helm upgrade --install prometheus prometheus --repo https://prometheus-community.github.io/helm-charts --version 31.3.1 --values ../helm/prometheus-values.yml -n loans
+helm upgrade --install rabbitmq rabbitmq --repo https://groundhog2k.github.io/helm-charts --version 2.3.11 --values ../helm/rabbitmq-values.yml -n loans
+helm upgrade --install redis redis --repo https://groundhog2k.github.io/helm-charts --version 2.5.6 --values ../helm/redis-values.yml -n loans
 helm upgrade --install redis-commander ../helm/redis-commander --values ../helm/redis-commander-values.yml -n loans
-helm upgrade --install vault hashicorp/vault --values ../helm/vault-values.yml -n loans
+helm upgrade --install vault vault --repo https://helm.releases.hashicorp.com --version 0.35.0 --values ../helm/vault-values.yml -n loans
 
 # Seed
 ./seed_vault.sh vault.osber.io

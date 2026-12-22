@@ -1,26 +1,38 @@
-nameOverride: grafana
+image:
+  tag: 13.4.1
 
-admin:
-  password: admin
+adminPassword: admin
+
+testFramework:
+  enabled: false
 
 ingress:
   enabled: true
-  hostname: grafana.osber.io
+  ingressClassName: nginx
+  hosts:
+    - grafana.osber.io
 
-dashboardsProvider:
-  enabled: true
-  configMapName: grafana-dashboard-providers
+dashboardProviders:
+  dashboardproviders.yaml:
+    apiVersion: 1
+    providers:
+      - name: spring-boot
+        folder: Services
+        type: file
+        options:
+          path: /var/lib/grafana/dashboards/spring-boot
+      - name: jvm
+        folder: Services
+        type: file
+        options:
+          path: /var/lib/grafana/dashboards/jvm
 
 dashboardsConfigMaps:
-  - configMapName: grafana-dashboard
-    folderName: Services
-    fileName: spring-boot.json
-  - configMapName: grafana-dashboard-1
-    folderName: Services
-    fileName: jvm-micrometer.json
+  spring-boot: grafana-dashboard
+  jvm: grafana-dashboard-1
 
 datasources:
-  secretDefinition:
+  datasources.yaml:
     apiVersion: 1
     datasources:
       - name: Prometheus
