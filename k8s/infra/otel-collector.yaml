@@ -25,6 +25,10 @@ data:
         include_file_path: true
         start_at: beginning
         storage: file_storage
+        # Without it a refused batch is dropped
+        retry_on_failure:
+          enabled: true
+          max_elapsed_time: 0
         operators:
           - type: container
           - type: copy
@@ -95,6 +99,10 @@ data:
           batch: {}
       otlp_http:
         endpoint: http://loki:3100/otlp
+        retry_on_failure:
+          max_elapsed_time: 0
+        sending_queue:
+          storage: file_storage
 
     service:
       extensions: [file_storage]
@@ -143,8 +151,8 @@ spec:
             - name: config
               mountPath: /etc/otel-collector.yml
               subPath: otel-collector.yml
-            - name: varlog
-              mountPath: /var/log
+            - name: pod-logs
+              mountPath: /var/log/pods
               readOnly: true
             # The files under /var/log/pods link into here on a Docker engine
             - name: containers
@@ -156,9 +164,9 @@ spec:
         - name: config
           configMap:
             name: otel-collector
-        - name: varlog
+        - name: pod-logs
           hostPath:
-            path: /var/log
+            path: /var/log/pods
         - name: containers
           hostPath:
             path: /var/lib/docker/containers
