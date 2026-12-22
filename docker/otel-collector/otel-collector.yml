@@ -1,0 +1,42 @@
+receivers:
+  otlp:
+    protocols:
+      grpc:
+        endpoint: 0.0.0.0:4317
+      http:
+        endpoint: 0.0.0.0:4318
+
+processors:
+  memory_limiter:
+    check_interval: 1s
+    limit_mib: 400
+    spike_limit_mib: 100
+  # The applications trace no actuator requests, but Istio's proxies do
+  filter/actuator:
+    error_mode: ignore
+    traces:
+      span:
+        - IsMatch(attributes["http.url"], "^https?://[^/]+/actuator([/?]|$)")
+  # A safety net: the activation link carries its token in the query string
+  transform/token:
+    error_mode: ignore
+    trace_statements:
+      - context: span
+        statements:
+          - replace_pattern(attributes["http.url"], "(^|[?&])token=[^&]*", "$${1}token=REDACTED")
+          - replace_pattern(attributes["url.full"], "(^|[?&])token=[^&]*", "$${1}token=REDACTED")
+          - replace_pattern(attributes["url.query"], "(^|[?&])token=[^&]*", "$${1}token=REDACTED")
+  batch:
+
+exporters:
+  otlp:
+    endpoint: tempo:4317
+    tls:
+      insecure: true
+
+service:
+  pipelines:
+    traces:
+      receivers: [otlp]
+      processors: [memory_limiter, filter/actuator, transform/token, batch]
+      exporters: [otlp]

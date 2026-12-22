@@ -5,3 +5,7 @@ datasources:
     type: prometheus
     url: http://prometheus:9090
     uid: veryuniqueuid
+  - name: Tempo
+    type: tempo
+    url: http://tempo:3200
+    uid: tempo
