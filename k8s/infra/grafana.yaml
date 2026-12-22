@@ -13,6 +13,10 @@ data:
         type: prometheus
         url: http://prometheus.loans.svc.cluster.local:9090
         uid: veryuniqueuid
+      - name: Tempo
+        type: tempo
+        url: http://tempo.loans.svc.cluster.local:3200
+        uid: tempo
 
 ---
 

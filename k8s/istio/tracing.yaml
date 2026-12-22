@@ -8,7 +8,7 @@ metadata:
 spec:
   tracing:
     - providers:
-        - name: jaeger
+        - name: otel-collector
       randomSamplingPercentage: 0
 
 ---
@@ -29,15 +29,3 @@ spec:
         http.url:
           formatter:
             value: "%REQ(X-FORWARDED-PROTO)%://%REQ(:AUTHORITY)%%PATH(NQ)%"
-
----
-
-# Read by the services as environment variables. The Argo CD and Helm setups have no Jaeger, so they don't get it and
-# the services there export no spans.
-apiVersion: v1
-kind: ConfigMap
-metadata:
-  name: tracing
-  namespace: loans
-data:
-  MANAGEMENT_OPENTELEMETRY_TRACING_EXPORT_OTLP_ENDPOINT: http://jaeger-collector.istio-system.svc.cluster.local:4318/v1/traces

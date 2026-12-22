@@ -145,8 +145,9 @@ data:
         enabled: true
       tracing:
         enabled: true
-        internal_url: http://tracing.istio-system:16685/jaeger
-        use_grpc: true
+        internal_url: http://tempo.loans:3200
+        provider: tempo
+        use_grpc: false
     identity:
       cert_file: ""
       private_key_file: ""

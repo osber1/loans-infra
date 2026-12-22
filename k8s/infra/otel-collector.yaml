@@ -1,0 +1,109 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  namespace: loans
+  name: otel-collector
+  labels:
+    name: otel-collector
+data:
+  otel-collector.yml: |-
+    receivers:
+      otlp:
+        protocols:
+          grpc:
+            endpoint: 0.0.0.0:4317
+          http:
+            endpoint: 0.0.0.0:4318
+
+    processors:
+      memory_limiter:
+        check_interval: 1s
+        limit_mib: 400
+        spike_limit_mib: 100
+      # The applications trace no actuator requests, but Istio's proxies do
+      filter/actuator:
+        error_mode: ignore
+        traces:
+          span:
+            - IsMatch(attributes["http.url"], "^https?://[^/]+/actuator([/?]|$)")
+      # A safety net: the activation link carries its token in the query string
+      transform/token:
+        error_mode: ignore
+        trace_statements:
+          - statements:
+              - replace_pattern(span.attributes["http.url"], "(^|[?&])token=[^&]*", "$${1}token=REDACTED")
+              - replace_pattern(span.attributes["url.full"], "(^|[?&])token=[^&]*", "$${1}token=REDACTED")
+              - replace_pattern(span.attributes["url.query"], "(^|[?&])token=[^&]*", "$${1}token=REDACTED")
+
+    exporters:
+      otlp_grpc:
+        endpoint: tempo:4317
+        tls:
+          insecure: true
+        sending_queue:
+          batch: {}
+
+    service:
+      pipelines:
+        traces:
+          receivers: [otlp]
+          processors: [memory_limiter, filter/actuator, transform/token]
+          exporters: [otlp_grpc]
+
+---
+
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  namespace: loans
+  name: otel-collector
+  labels:
+    app: otel-collector
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: otel-collector
+  template:
+    metadata:
+      labels:
+        app: otel-collector
+        sidecar.istio.io/inject: "false"
+    spec:
+      containers:
+        - name: otel-collector
+          image: otel/opentelemetry-collector-contrib:0.167.0
+          args: ["--config=/etc/otel-collector.yml"]
+          ports:
+            - name: grpc-otlp
+              containerPort: 4317
+            - name: http-otlp
+              containerPort: 4318
+          volumeMounts:
+            - name: config
+              mountPath: /etc/otel-collector.yml
+              subPath: otel-collector.yml
+      volumes:
+        - name: config
+          configMap:
+            name: otel-collector
+
+---
+
+apiVersion: v1
+kind: Service
+metadata:
+  namespace: loans
+  name: otel-collector
+  labels:
+    app: otel-collector
+spec:
+  selector:
+    app: otel-collector
+  ports:
+    - name: grpc-otlp
+      port: 4317
+      targetPort: grpc-otlp
+    - name: http-otlp
+      port: 4318
+      targetPort: http-otlp
