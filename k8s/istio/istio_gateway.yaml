@@ -58,10 +58,10 @@
 #        - "pgadmin.osber.io"
 #    - port:
 #        number: 80
-#        name: mailhog
+#        name: mailpit
 #        protocol: HTTP
 #      hosts:
-#        - "mailhog.osber.io"
+#        - "mailpit.osber.io"
 #    - port:
 #        number: 80
 #        name: kibana
@@ -217,17 +217,17 @@
 #apiVersion: networking.istio.io/v1alpha3
 #kind: VirtualService
 #metadata:
-#  name: mailhog-gateway-route
+#  name: mailpit-gateway-route
 #  namespace: loans
 #spec:
 #  hosts:
-#    - "mailhog.osber.io"
+#    - "mailpit.osber.io"
 #  gateways:
 #    - osber-gateway
 #  http:
 #    - route:
 #        - destination:
-#            host: mailhog.loans.svc.cluster.local
+#            host: mailpit.loans.svc.cluster.local
 #            port:
 #              number: 8025
 #

@@ -1,0 +1,6 @@
+apiVersion: v2
+name: mailpit
+description: Mailpit for local use, catches every email the services send
+type: application
+version: 1.0.0
+appVersion: v1.35.1

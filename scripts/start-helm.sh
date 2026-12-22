@@ -15,7 +15,7 @@ helm upgrade --install elasticsearch ../helm/elasticsearch -n loans
 helm upgrade --install fluent-bit fluent-bit --repo https://fluent.github.io/helm-charts --version 0.59.1 --values ../helm/fluent-bit-values.yml -n loans
 helm upgrade --install grafana grafana --repo https://grafana-community.github.io/helm-charts --version 15.5.2 --values ../helm/grafana-values.yml -n loans
 helm upgrade --install kibana ../helm/kibana -n loans
-helm upgrade --install mailhog mailhog --repo https://codecentric.github.io/helm-charts --version 5.8.0 --values ../helm/mailhog-values.yml -n loans
+helm upgrade --install mailpit ../helm/mailpit -n loans
 helm upgrade --install pgadmin pgadmin4 --repo https://helm.runix.net --version 1.72.0 --values ../helm/pgadmin-values.yml -n loans
 helm upgrade --install postgres postgres --repo https://groundhog2k.github.io/helm-charts --version 1.6.10 --values ../helm/postgres-values.yml -n loans
 helm upgrade --install prometheus prometheus --repo https://prometheus-community.github.io/helm-charts --version 31.3.1 --values ../helm/prometheus-values.yml -n loans
