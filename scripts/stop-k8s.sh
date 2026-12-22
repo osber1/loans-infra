@@ -19,6 +19,7 @@ for release in $(helm list -n loans -q); do
   helm uninstall "$release" -n loans
 done
 kubectl delete all,ingress,configmap,secret,serviceaccount,role,rolebinding --all -n loans
+# Older setups have a fluent-bit cluster role
 kubectl delete clusterrole,clusterrolebinding fluent-bit loans-prometheus --ignore-not-found
 
 if $delete_data; then

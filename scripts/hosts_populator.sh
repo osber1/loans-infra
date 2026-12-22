@@ -10,7 +10,6 @@ services=(
 "prometheus.osber.io"
 "pgadmin.osber.io"
 "mailpit.osber.io"
-"kibana.osber.io"
 "grafana.osber.io"
 "argocd.osber.io"
 )

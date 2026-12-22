@@ -1,5 +1,5 @@
-# Every proxy knows the provider but starts no traces of its own. Otherwise Fluent Bit and Prometheus, which send
-# requests every few seconds, would bury the service calls.
+# Every proxy knows the provider but starts no traces of its own. Otherwise Prometheus, which sends requests every
+# few seconds, would bury the service calls.
 apiVersion: telemetry.istio.io/v1
 kind: Telemetry
 metadata:

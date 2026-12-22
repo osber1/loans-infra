@@ -148,57 +148,8 @@ services:
       - "3100:3100"
     restart: unless-stopped
 
-  kibana:
-    container_name: kibana
-    image: kibana:9.6.0
-    volumes:
-      - ./kibana/kibana.yml:/usr/share/kibana/config/kibana.yml
-    ports:
-      - "5601:5601"
-    depends_on:
-      - elasticsearch
-    restart: unless-stopped
-
-  elasticsearch:
-    container_name: elasticsearch
-    image: elasticsearch:9.6.0
-    environment:
-      node.name: elasticsearch
-      discovery.type: single-node
-    volumes:
-      - ./elasticsearch/elasticsearch.yml:/usr/share/elasticsearch/config/elasticsearch.yml
-      - esdata:/usr/share/elasticsearch/data
-    ports:
-      - "9200:9200"
-      - "9300:9300"
-    restart: unless-stopped
-
-  logstash:
-    container_name: logstash
-    image: logstash:9.6.0
-    volumes:
-      - ./logstash/logstash.yml:/usr/share/logstash/config/logstash.yml
-      - ./logstash/pipeline:/usr/share/logstash/pipeline
-    ports:
-      - "9600:9600"
-    depends_on:
-      - elasticsearch
-    restart: unless-stopped
-
-  filebeat:
-    container_name: filebeat
-    image: docker.elastic.co/beats/filebeat:9.6.0
-    volumes:
-      - /var/lib/docker/containers:/var/lib/docker/containers:ro
-      - /var/run/docker.sock:/var/run/docker.sock:ro
-      - ./filebeat/filebeat.yml:/usr/share/filebeat/filebeat.yml
-    command: ["--strict.perms=false"]
-    user: root
-    restart: unless-stopped
-
 volumes:
   postgres:
   pgadmin:
   vault:
-  esdata:
   otel-collector:

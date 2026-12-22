@@ -76,8 +76,6 @@ require_no_plain_setup() {
 
 seed() {
   ./seed_vault.sh vault.osber.io
-  ./seed_kibana.sh kibana.osber.io create_data_view-k8s-1.json
-  ./seed_kibana.sh kibana.osber.io create_data_view-k8s-2.json
 }
 
 wait_for_services() {
