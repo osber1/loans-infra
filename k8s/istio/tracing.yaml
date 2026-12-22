@@ -24,6 +24,11 @@ spec:
       trace-every-request: "true"
   tracing:
     - randomSamplingPercentage: 100
+      customTags:
+        # The default value includes the query string, which holds the token of an activation link
+        http.url:
+          formatter:
+            value: "%REQ(X-FORWARDED-PROTO)%://%REQ(:AUTHORITY)%%PATH(NQ)%"
 
 ---
 
