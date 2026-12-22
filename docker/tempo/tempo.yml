@@ -16,11 +16,9 @@ storage:
     wal:
       path: /var/tempo/wal
 
-backend_scheduler:
-  provider:
-    compaction:
-      compaction:
-        block_retention: 72h
+backend_worker:
+  compaction:
+    block_retention: 72h
 
 usage_report:
   reporting_enabled: false

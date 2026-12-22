@@ -21,22 +21,22 @@ processors:
   transform/token:
     error_mode: ignore
     trace_statements:
-      - context: span
-        statements:
-          - replace_pattern(attributes["http.url"], "(^|[?&])token=[^&]*", "$${1}token=REDACTED")
-          - replace_pattern(attributes["url.full"], "(^|[?&])token=[^&]*", "$${1}token=REDACTED")
-          - replace_pattern(attributes["url.query"], "(^|[?&])token=[^&]*", "$${1}token=REDACTED")
-  batch:
+      - statements:
+          - replace_pattern(span.attributes["http.url"], "(^|[?&])token=[^&]*", "$${1}token=REDACTED")
+          - replace_pattern(span.attributes["url.full"], "(^|[?&])token=[^&]*", "$${1}token=REDACTED")
+          - replace_pattern(span.attributes["url.query"], "(^|[?&])token=[^&]*", "$${1}token=REDACTED")
 
 exporters:
-  otlp:
+  otlp_grpc:
     endpoint: tempo:4317
     tls:
       insecure: true
+    sending_queue:
+      batch: {}
 
 service:
   pipelines:
     traces:
       receivers: [otlp]
-      processors: [memory_limiter, filter/actuator, transform/token, batch]
-      exporters: [otlp]
+      processors: [memory_limiter, filter/actuator, transform/token]
+      exporters: [otlp_grpc]
