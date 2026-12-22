@@ -64,7 +64,7 @@ spec:
         app: pgadmin
     spec:
       containers:
-        - image: dpage/pgadmin4:9.18
+        - image: dpage/pgadmin4:9.20
           imagePullPolicy: Always
           name: pgadmin
           env:
@@ -87,7 +87,7 @@ spec:
               protocol: TCP
       initContainers:
         - name: volume-mount-hack
-          image: busybox
+          image: busybox:1.38.0
           command: [ "sh", "-c", "chown -R 5050:5050 /var/lib/pgadmin" ]
           volumeMounts:
             - name: pgadmin-storage
