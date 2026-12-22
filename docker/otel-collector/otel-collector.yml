@@ -13,6 +13,7 @@ receivers:
     include: [/var/lib/docker/containers/*/*-json.log]
     start_at: beginning
     storage: file_storage
+    # Never give up, here or in the exporter: by default lines are dropped when Loki stays unreachable
     retry_on_failure:
       enabled: true
       max_elapsed_time: 0

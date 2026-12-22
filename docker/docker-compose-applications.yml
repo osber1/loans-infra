@@ -29,7 +29,6 @@ services:
     logging:
       driver: json-file
       options:
-        # The Collector keeps only tagged containers and takes the service name from the tag
         tag: "{{.Name}}"
     labels:
       collect_logs_with_filebeat: "true"
@@ -47,7 +46,6 @@ services:
     logging:
       driver: json-file
       options:
-        # The Collector keeps only tagged containers and takes the service name from the tag
         tag: "{{.Name}}"
     labels:
       collect_logs_with_filebeat: "true"
