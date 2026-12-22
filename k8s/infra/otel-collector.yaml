@@ -35,6 +35,23 @@ data:
           - type: copy
             from: resource["k8s.container.name"]
             to: resource["service.name"]
+          # Docker splits lines over 16 KB, and only the last piece ends in a newline. stdout and stderr share the file, so
+          # their pieces can mix
+          - type: add
+            field: attributes["log.file.path"]
+            value: EXPR(attributes["log.file.path"] + attributes["log.iostream"])
+          - type: recombine
+            # Lines with a tag come from containerd and are whole, those without a stream could not be parsed
+            if: attributes.logtag == nil and attributes["log.iostream"] != nil
+            combine_field: body
+            combine_with: ""
+            is_last_entry: body endsWith "\n"
+            source_identifier: attributes["log.file.path"]
+            overwrite_with: oldest
+            # Loki refuses lines over 256 KB
+            max_log_size: 200KiB
+          - type: remove
+            field: attributes["log.file.path"]
           - type: json_parser
             if: body startsWith "{"
             on_error: send_quiet
@@ -82,12 +99,14 @@ data:
           - conditions:
               - log.attributes["json"]["app"] != nil
             statements:
-              - set(log.body, log.attributes["json"]["message"])
+              - set(log.body, String(log.attributes["json"]["message"]))
               - set(log.attributes["class"], log.attributes["json"]["class"])
               - replace_pattern(log.attributes["json"]["stack_trace"], "(?s)\\[token\\] with value \\[.*\\] has been ignored", "[token] with value [REDACTED] has been ignored")
           - statements:
               - replace_pattern(log.body, "(?s)\\[token\\] with value \\[.*\\] has been ignored", "[token] with value [REDACTED] has been ignored")
               - set(log.body, Concat([log.body, log.attributes["json"]["stack_trace"]], "\n")) where log.attributes["json"]["app"] != nil and log.attributes["json"]["stack_trace"] != nil
+              # JSON may hold & as \u0026, and \" ends the token without its backslash
+              - replace_pattern(log.body, "([?&]|\\\\u0026)token=([^\\s&\"'\\\\]|\\\\[^\\s&\"'])*", "$${1}token=REDACTED")
               - replace_pattern(log.body, "\\n$", "")
               - delete_key(log.attributes, "json")
 
