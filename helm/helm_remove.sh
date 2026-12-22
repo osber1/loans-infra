@@ -5,7 +5,7 @@ helm uninstall elasticsearch -n loans
 helm uninstall fluent-bit -n loans
 helm uninstall grafana -n loans
 helm uninstall kibana -n loans
-helm uninstall mailhog -n loans
+helm uninstall mailpit -n loans
 helm uninstall pgadmin -n loans
 helm uninstall postgres -n loans
 helm uninstall prometheus -n loans

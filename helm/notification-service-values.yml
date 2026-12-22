@@ -12,3 +12,4 @@ ingress:
 
 env:
   EMAIL_ACTIVATIONLINK: http://back-office.osber.io/api/v1/clients/%s/activation?token=%s
+  SPRING_MAIL_HOST: mailpit.loans.svc.cluster.local

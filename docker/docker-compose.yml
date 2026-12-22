@@ -48,9 +48,9 @@ services:
       - postgres
     restart: unless-stopped
 
-  mailhog:
-    container_name: mailhog
-    image: mailhog/mailhog:v1.0.1
+  mailpit:
+    container_name: mailpit
+    image: axllent/mailpit:v1.35.1
     ports:
       - "8025:8025"
       - "1025:1025"

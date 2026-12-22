@@ -1,0 +1,4 @@
+image: axllent/mailpit:v1.35.1
+
+ingress:
+  hostname: mailpit.osber.io
