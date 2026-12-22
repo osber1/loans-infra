@@ -1,10 +1,8 @@
 mode: daemonset
 
-# The chart gives a DaemonSet no Service by default
 service:
   enabled: true
 
-# Only root can read the container logs
 securityContext:
   runAsUser: 0
 
@@ -16,7 +14,6 @@ extraVolumes:
   - name: containers
     hostPath:
       path: /var/lib/docker/containers
-  # How far each log file has been read, kept when the pod is replaced
   - name: offsets
     hostPath:
       path: /var/lib/otel-collector
@@ -62,16 +59,15 @@ config:
     file_log:
       include:
         - /var/log/pods/*/*/*.log
-      # Its own log would grow with every failed export
       exclude:
         - /var/log/pods/*_otel-collector-*_*/*/*.log
       include_file_path: true
       include_file_name: false
       start_at: beginning
       storage: file_storage
-      # Never give up, here or in the exporter: by default lines are dropped when Loki stays unreachable
       retry_on_failure:
         enabled: true
+        # 0 retries forever
         max_elapsed_time: 0
       operators:
         - type: container

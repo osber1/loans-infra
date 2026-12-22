@@ -20,15 +20,14 @@ data:
             endpoint: 0.0.0.0:4318
       file_log:
         include: [/var/log/pods/*/*/*.log]
-        # Each failed export would log more lines to export
         exclude: [/var/log/pods/*_otel-collector-*_*/*/*.log]
         include_file_path: true
         include_file_name: false
         start_at: beginning
         storage: file_storage
-        # Without it a refused batch is dropped
         retry_on_failure:
           enabled: true
+          # 0 retries forever
           max_elapsed_time: 0
         operators:
           - type: container
@@ -161,7 +160,6 @@ spec:
         - name: otel-collector
           image: otel/opentelemetry-collector-contrib:0.167.0
           args: ["--config=/etc/otel-collector.yml"]
-          # Only root can read the log files
           securityContext:
             runAsUser: 0
           ports:
