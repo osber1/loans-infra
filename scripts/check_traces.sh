@@ -58,6 +58,8 @@ bad_spans() {
             and (.value.stringValue // "" | actuator))
           or ($span.name | test(" /actuator([/? ]|$)"))
        then "FAIL: actuator span: \($where)" else empty end),
+      (if any(.attributes[]?; .key == "http.url" and (.value.stringValue // "" | test("^https?://vault[.]loans[.]svc[.]cluster[.]local:8200/")))
+       then "FAIL: Vault span: \($where)" else empty end),
       (if (.parentSpanId // "") == "" and (.name | startswith("task "))
        then "FAIL: trace started by the scheduler: \($where)" else empty end),
       (if any(.. | strings; test("token=(?!REDACTED(&|$))"))
@@ -99,7 +101,7 @@ if [[ -n "$found" ]]; then
   echo "$found"
   failed=1
 else
-  echo "OK: no actuator span, scheduler trace or unredacted token in the $((count)) traces of the last $((WINDOW / 60)) minutes"
+  echo "OK: no actuator or Vault span, scheduler trace or unredacted token in the $((count)) traces of the last $((WINDOW / 60)) minutes"
 fi
 
 exit "$failed"

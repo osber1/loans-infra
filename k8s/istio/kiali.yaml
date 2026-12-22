@@ -394,7 +394,7 @@ spec:
         app.kubernetes.io/part-of: "kiali"
         sidecar.istio.io/inject: "false"
       annotations:
-        checksum/config: 94139fdaad2c818609981b3adea7433e321ddb8ae5c433e57aa3a685586e2c9d
+        checksum/config: 00d93c2a19d6c869a5aef8a6ee6d3b8c2062b774c22fe11d832fe5b3e1a468bc
         prometheus.io/scrape: "true"
         prometheus.io/port: "9090"
         prometheus.io/scheme: "http"

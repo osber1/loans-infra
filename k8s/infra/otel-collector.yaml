@@ -20,12 +20,14 @@ data:
         check_interval: 1s
         limit_mib: 400
         spike_limit_mib: 100
-      # The applications trace no actuator requests, but Istio's proxies do
-      filter/actuator:
+      # The applications trace neither actuator requests nor Vault calls, but Istio's proxies do. Neither is part of a
+      # business request
+      filter/proxies:
         error_mode: ignore
         traces:
           span:
             - IsMatch(attributes["http.url"], "^https?://[^/]+/actuator([/?]|$)")
+            - IsMatch(attributes["http.url"], "^https?://vault[.]loans[.]svc[.]cluster[.]local:8200/")
       # A safety net: the activation link carries its token in the query string
       transform/token:
         error_mode: ignore
@@ -47,7 +49,7 @@ data:
       pipelines:
         traces:
           receivers: [otlp]
-          processors: [memory_limiter, filter/actuator, transform/token]
+          processors: [memory_limiter, filter/proxies, transform/token]
           exporters: [otlp_grpc]
 
 ---
