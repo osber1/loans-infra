@@ -23,6 +23,7 @@ data:
         # Each failed export would log more lines to export
         exclude: [/var/log/pods/*_otel-collector-*_*/*/*.log]
         include_file_path: true
+        include_file_name: false
         start_at: beginning
         storage: file_storage
         # Without it a refused batch is dropped
