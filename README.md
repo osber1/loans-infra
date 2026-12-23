@@ -6,6 +6,7 @@ Docker Compose, Kubernetes, Pulumi and Argo CD setups for the [loans](https://gi
 
 | Docker                                                           | Kubernetes                                                               |
 |------------------------------------------------------------------|--------------------------------------------------------------------------|
+| [Client website](http://localhost:8080/app/)                     | [Client website](http://back-office.osber.io/app/)                       |
 | [Back-office Actuator](http://localhost:8080/actuator)           | [Back-office Actuator](http://back-office.osber.io/actuator)             |
 | [Risk Checker Actuator](http://localhost:8081/actuator)          | [Risk Checker Actuator](http://risk.osber.io/actuator)                   |
 | [Notifications Service Actuator](http://localhost:8082/actuator) | [Notifications Service Actuator](http://notifications.osber.io/actuator) |
