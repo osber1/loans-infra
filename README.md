@@ -66,6 +66,8 @@ In every setup the Collector also reads the container logs and sends them to Lok
 pick Loki. `{service_name="back-office"}` shows one service's lines, and `{service_name=~".+"} | trace_id="<trace ID>"` those
 of every service in one trace. Logs are kept for 72 hours, or until the Loki container or pod is replaced.
 
+Open a log line and click **View trace** to see the request it belongs to. Lines logged outside a request have no such button.
+
 * In Docker only the three services are collected, on Kubernetes every container except the Collector.
 * Services started from the IDE log only to their `logs` folder.
 
@@ -74,6 +76,8 @@ of every service in one trace. Logs are kept for 72 hours, or until the Loki con
 In every setup the services send traces to an OpenTelemetry Collector, which stores them in Tempo. To see them, open Explore
 in Grafana and pick Tempo. A new trace takes about 30 seconds to show up in the search. Traces are kept for 72 hours, or until
 the Tempo container or pod is replaced.
+
+**Related logs** on a trace or on one of its steps shows what every service logged for the whole request.
 
 * Only incoming HTTP requests start a trace, so scheduled tasks don't. `/actuator` requests, such as health checks and metric
   scrapes, aren't traced or counted in the HTTP request metrics.
