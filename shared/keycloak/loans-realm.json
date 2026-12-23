@@ -32,13 +32,15 @@
       "redirectUris": [
         "http://localhost:8080/swagger-ui/oauth2-redirect.html",
         "http://localhost:8080/login-demo.html",
+        "http://localhost:8080/app/",
         "http://back-office.osber.io/swagger-ui/oauth2-redirect.html",
-        "http://back-office.osber.io/login-demo.html"
+        "http://back-office.osber.io/login-demo.html",
+        "http://back-office.osber.io/app/"
       ],
       "webOrigins": ["http://localhost:8080", "http://back-office.osber.io"],
       "attributes": {
         "pkce.code.challenge.method": "S256",
-        "post.logout.redirect.uris": "http://localhost:8080/login-demo.html##http://back-office.osber.io/login-demo.html"
+        "post.logout.redirect.uris": "http://localhost:8080/login-demo.html##http://localhost:8080/app/##http://back-office.osber.io/login-demo.html##http://back-office.osber.io/app/"
       }
     },
     {
