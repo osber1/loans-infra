@@ -56,10 +56,24 @@ spec:
             - name: keycloak-realm
               mountPath: /opt/keycloak/data/import
               readOnly: true
+            - name: keycloak-email-theme
+              mountPath: /opt/keycloak/themes/loans/email
+              readOnly: true
       volumes:
         - name: keycloak-realm
           configMap:
             name: keycloak-realm
+        - name: keycloak-email-theme
+          configMap:
+            name: keycloak-email-theme
+            items:
+              - { key: theme.properties, path: theme.properties }
+              - { key: messages_en.properties, path: messages/messages_en.properties }
+              - { key: html-layout.ftl, path: html/layout.ftl }
+              - { key: html-executeActions.ftl, path: html/executeActions.ftl }
+              - { key: html-password-reset.ftl, path: html/password-reset.ftl }
+              - { key: text-executeActions.ftl, path: text/executeActions.ftl }
+              - { key: text-password-reset.ftl, path: text/password-reset.ftl }
 
 ---
 
