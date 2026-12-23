@@ -4,7 +4,7 @@ source "$(dirname "${BASH_SOURCE[0]}")/_cluster.sh"
 require_tools kubectl helm istioctl
 require_local_cluster
 require_default_ingress_class
-require_no_helm_setup
+require_no_pulumi_setup
 
 istioctl install -f ../k8s/istio/install/istio-operator.yaml -y
 update_hosts

@@ -4,7 +4,7 @@ source "$(dirname "${BASH_SOURCE[0]}")/_cluster.sh"
 require_tools kubectl helm
 require_local_cluster
 require_default_ingress_class
-require_no_helm_setup
+require_no_pulumi_setup
 update_hosts
 
 kubectl apply -f ../k8s/infra/_namespace-loans.yaml

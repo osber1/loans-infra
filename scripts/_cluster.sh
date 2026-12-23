@@ -61,10 +61,10 @@ update_hosts() {
   sudo ./hosts_populator.sh /etc/hosts "$ip"
 }
 
-# The Helm and plain setups use the same names, so only one can be installed
-require_no_helm_setup() {
+# The Pulumi and plain setups use the same names, so only one can be installed
+require_no_pulumi_setup() {
   if helm status postgres -n loans >/dev/null 2>&1; then
-    fail "The Helm setup is installed. Run ./stop-k8s.sh first."
+    fail "The Pulumi setup is installed. Run ./stop-k8s.sh first."
   fi
 }
 

@@ -1,6 +1,6 @@
 # Loans infrastructure
 
-Docker Compose, Kubernetes, Helm and Argo CD setups for the [loans](https://github.com/osber1/loans) services.
+Docker Compose, Kubernetes, Pulumi and Argo CD setups for the [loans](https://github.com/osber1/loans) services.
 
 ## Links
 
@@ -74,11 +74,13 @@ The scripts install into the local cluster `kubectl` points at, such as Rancher 
 |---------------------|--------------------------------------------------|--------------------|
 | `./start-k8s.sh`    | The plain manifests, with Istio                  | `helm`, `istioctl` |
 | `./start-argocd.sh` | Argo CD, which installs the manifests from GitHub | `helm`             |
-| `./start-helm.sh`   | The Helm charts                                  | `helm`             |
+| `./start-pulumi.sh` | The Helm charts, with Pulumi                     | `pulumi`, Java 25  |
 
 * Only `./start-k8s.sh` uses Istio. The other two turn its proxies off for the `loans` namespace.
-* The Helm setup can't run next to the other two, so run `./stop-k8s.sh` before switching.
-* `./stop-k8s.sh` keeps the PostgreSQL and (except with Helm) pgAdmin data. Add `--delete-data` to delete it too.
+* After changing `pulumi` or `helm`, run `PULUMI_CONFIG_PASSPHRASE= pulumi preview --stack local` in the `pulumi` folder to see what
+  would change, and `./start-pulumi.sh` to apply it.
+* The Pulumi setup can't run next to the other two, so run `./stop-k8s.sh` before switching.
+* `./stop-k8s.sh` keeps the PostgreSQL and (except with Pulumi) pgAdmin data. Add `--delete-data` to delete it too.
   Istio stays installed.
 * The scripts ask for your password when the `osber.io` names in `/etc/hosts` need updating. If they pick the wrong address,
   set `INGRESS_IP`.
