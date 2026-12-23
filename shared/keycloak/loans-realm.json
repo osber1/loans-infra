@@ -5,6 +5,9 @@
   "accessCodeLifespan": 300,
   "accessTokenLifespan": 300,
   "resetPasswordAllowed": true,
+  "bruteForceProtected": true,
+  "failureFactor": 5,
+  "quickLoginCheckMilliSeconds": 0,
   "smtpServer": { "host": "mailpit", "port": "1025", "from": "no-reply@osber.com" },
   "emailTheme": "loans",
   "components": {
