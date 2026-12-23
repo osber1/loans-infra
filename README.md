@@ -46,8 +46,8 @@ with that file, which **deletes the client logins** and every other change made 
   ./start-infra.sh
   ```
 
-* Kubernetes keeps it in the pod, so it's also lost whenever the pod is replaced. To do that yourself, run
-  `kubectl rollout restart -n loans deployment/keycloak`.
+* Kubernetes keeps it in the container, so every restart loses it. To start over, run
+  `kubectl rollout restart -n loans deployment/keycloak`. This is also needed after a change in the realm file.
 
 ## Startup
 
