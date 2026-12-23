@@ -10,7 +10,8 @@ See [README.md](README.md) for the scripts, addresses and logins. The services a
 | `docker`                    | Docker Compose. `docker/vault` also seeds Kubernetes                    |
 | `k8s/infra`, `k8s/services` | The plain manifests and Argo CD                                         |
 | `k8s/istio`                 | Istio's add-ons and tracing, only with the plain manifests              |
-| `helm`                      | Values and local charts for the Helm setup                              |
+| `pulumi`                    | The Pulumi program, in Java, which installs the Helm charts             |
+| `helm`                      | Values and local charts for Pulumi, and the values for Argo CD itself   |
 | `shared`                    | Grafana, RabbitMQ and Keycloak settings, every setup                    |
 | `argo-cd-applications`      | Argo CD applications, which install from `main` on GitHub               |
 

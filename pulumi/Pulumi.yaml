@@ -1,0 +1,5 @@
+name: loans
+description: The loans services and their infrastructure on a local Kubernetes cluster
+runtime: java
+backend:
+  url: file://.
