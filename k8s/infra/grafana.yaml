@@ -71,11 +71,21 @@ spec:
               value: "true"
             - name: GF_AUTH_ANONYMOUS_ORG_ROLE
               value: Admin
+            - name: GF_SERVER_ROOT_URL
+              value: http://grafana.osber.io
+            - name: GF_SMTP_ENABLED
+              value: "true"
+            - name: GF_SMTP_HOST
+              value: mailpit.loans.svc.cluster.local:1025
+            - name: GF_SMTP_FROM_ADDRESS
+              value: grafana@osber.com
           volumeMounts:
             - name: grafana-config-map-datasources
               mountPath: /etc/grafana/provisioning/datasources
             - name: grafana-config-map-dashboards
               mountPath: /etc/grafana/provisioning/dashboards
+            - name: grafana-config-map-alerting
+              mountPath: /etc/grafana/provisioning/alerting
       volumes:
         - name: grafana-config-map-datasources
           configMap:
@@ -83,6 +93,9 @@ spec:
         - name: grafana-config-map-dashboards
           configMap:
             name: grafana-dashboards
+        - name: grafana-config-map-alerting
+          configMap:
+            name: grafana-alerting
 
 ---
 

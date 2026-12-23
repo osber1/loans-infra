@@ -60,6 +60,20 @@ The scripts install into the local cluster `kubectl` points at, such as Rancher 
 * Service images that already exist locally are used as they are. Run `docker pull` to get newer ones. Docker Hub has only
   amd64 images; on Apple silicon, build them with `./gradlew bootBuildImage` in the `loans` repository.
 
+## Dashboard and alerts
+
+**Loans overview** in Grafana's Services folder shows the business numbers, response and query times, and the latest warnings
+and errors.
+
+Grafana sends these alerts to Mailpit, and another email when the problem is over:
+
+| Alert          | When                                                       |
+|----------------|------------------------------------------------------------|
+| Service down   | A service hasn't answered Prometheus for a minute          |
+| Emails failing | An attempt to send an email failed in the last 5 minutes   |
+| Emails stuck   | Emails have been waiting for RabbitMQ for 5 minutes        |
+| Server errors  | A service answered 3 requests with a 5xx within 5 minutes  |
+
 ## Logs
 
 In every setup the Collector also reads the container logs and sends them to Loki. To see them, open Explore in Grafana and

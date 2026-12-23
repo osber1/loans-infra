@@ -1,0 +1,136 @@
+apiVersion: 1
+
+contactPoints:
+  - orgId: 1
+    name: mailpit
+    receivers:
+      - uid: mailpit
+        type: email
+        settings:
+          addresses: alerts@osber.com
+
+policies:
+  - orgId: 1
+    receiver: mailpit
+    group_by: [alertname, application]
+    group_wait: 10s
+    group_interval: 1m
+    repeat_interval: 4h
+
+groups:
+  - orgId: 1
+    name: loans
+    folder: Services
+    interval: 30s
+    rules:
+      - uid: service-down
+        title: Service down
+        condition: C
+        for: 1m
+        noDataState: Alerting
+        execErrState: Alerting
+        annotations:
+          summary: '{{ .Labels.application }} has not answered Prometheus for a minute.'
+        data:
+          - refId: A
+            relativeTimeRange: { from: 600, to: 0 }
+            datasourceUid: veryuniqueuid
+            model:
+              refId: A
+              instant: true
+              # On Kubernetes a service without pods has no "up" at all
+              expr: |-
+                max by (application) (up{application=~"back-office|risk-checker|notification-service"})
+                or absent(up{application="back-office"}) * 0
+                or absent(up{application="risk-checker"}) * 0
+                or absent(up{application="notification-service"}) * 0
+          - refId: C
+            datasourceUid: __expr__
+            model:
+              refId: C
+              type: threshold
+              expression: A
+              conditions:
+                - evaluator: { type: lt, params: [1] }
+
+      - uid: emails-failing
+        title: Emails failing
+        condition: C
+        for: 0s
+        # Service down also covers a missing service or Prometheus
+        noDataState: OK
+        execErrState: OK
+        annotations:
+          summary: An attempt to send an activation email failed in the last 5 minutes.
+        data:
+          - refId: A
+            relativeTimeRange: { from: 600, to: 0 }
+            datasourceUid: veryuniqueuid
+            model:
+              refId: A
+              instant: true
+              expr: sum(increase(notification_emails_total{outcome="failed"}[5m]))
+          - refId: C
+            datasourceUid: __expr__
+            model:
+              refId: C
+              type: threshold
+              expression: A
+              conditions:
+                - evaluator: { type: gt, params: [0] }
+
+      - uid: emails-stuck
+        title: Emails stuck
+        condition: C
+        # Plus the minute in the query
+        for: 4m
+        noDataState: OK
+        execErrState: OK
+        annotations:
+          summary: Emails have been waiting for RabbitMQ for 5 minutes.
+        data:
+          - refId: A
+            relativeTimeRange: { from: 600, to: 0 }
+            datasourceUid: veryuniqueuid
+            model:
+              refId: A
+              instant: true
+              expr: max(min_over_time(notification_outbox_pending[1m]))
+          - refId: C
+            datasourceUid: __expr__
+            model:
+              refId: C
+              type: threshold
+              expression: A
+              conditions:
+                - evaluator: { type: gt, params: [0] }
+
+      - uid: server-errors
+        title: Server errors
+        condition: C
+        for: 0s
+        noDataState: OK
+        execErrState: OK
+        annotations:
+          summary: '{{ .Labels.application }} answered at least 3 requests with a server error in the last 5 minutes.'
+        data:
+          - refId: A
+            relativeTimeRange: { from: 600, to: 0 }
+            datasourceUid: veryuniqueuid
+            model:
+              refId: A
+              instant: true
+              # A 5xx series starts with its first error, which increase() would miss
+              expr: |-
+                sum by (application) (
+                  (http_server_requests_seconds_count{status=~"5.."} - http_server_requests_seconds_count{status=~"5.."} offset 5m) >= 0
+                  or http_server_requests_seconds_count{status=~"5.."}
+                )
+          - refId: C
+            datasourceUid: __expr__
+            model:
+              refId: C
+              type: threshold
+              expression: A
+              conditions:
+                - evaluator: { type: gte, params: [3] }
