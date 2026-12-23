@@ -20,6 +20,8 @@ See [README.md](README.md) for the scripts, addresses and logins. The services a
   Collector, Loki or Tempo config or an environment variable in all three.
 * A new dashboard goes in `shared/grafana/dashboards` and in `shared/kustomization.yaml`. All dashboards share one ConfigMap,
   and `kubectl apply` fails when it gets over 256 KB, so a large one needs its own.
+* Keycloak reads `shared/keycloak/loans-realm.json` only when the realm doesn't exist, so start over to test a change (see
+  the README). Only Docker keeps Keycloak's data in PostgreSQL so far.
 * A running Argo CD setup applies a change as soon as it is merged to `main`, and undoes manual changes in the cluster.
 * Argo CD can't test a branch. Test the manifests with `start-k8s.sh` first.
 * A new host name goes in the ingress, `scripts/hosts_populator.sh` and the README.

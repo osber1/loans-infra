@@ -4,9 +4,17 @@
   "sslRequired": "none",
   "accessCodeLifespan": 300,
   "accessTokenLifespan": 300,
+  "resetPasswordAllowed": true,
+  "smtpServer": { "host": "mailpit", "port": "1025", "from": "no-reply@osber.com" },
+  "components": {
+    "org.keycloak.userprofile.UserProfileProvider": [
+      { "providerId": "declarative-user-profile", "config": { "kc.user.profile.config": ["{\"attributes\":[{\"name\":\"username\",\"displayName\":\"${username}\",\"validations\":{\"length\":{\"min\":3,\"max\":255},\"username-prohibited-characters\":{},\"up-username-not-idn-homograph\":{}},\"permissions\":{\"view\":[\"admin\",\"user\"],\"edit\":[\"admin\"]}},{\"name\":\"email\",\"displayName\":\"${email}\",\"validations\":{\"email\":{},\"length\":{\"max\":255}},\"permissions\":{\"view\":[\"admin\",\"user\"],\"edit\":[\"admin\"]}},{\"name\":\"firstName\",\"displayName\":\"${firstName}\",\"validations\":{\"length\":{\"max\":255},\"person-name-prohibited-characters\":{}},\"permissions\":{\"view\":[\"admin\",\"user\"],\"edit\":[\"admin\"]}},{\"name\":\"lastName\",\"displayName\":\"${lastName}\",\"validations\":{\"length\":{\"max\":255},\"person-name-prohibited-characters\":{}},\"permissions\":{\"view\":[\"admin\",\"user\"],\"edit\":[\"admin\"]}}]}"] } }
+    ]
+  },
   "roles": {
     "realm": [
-      { "name": "admin", "description": "Can use every back-office endpoint" }
+      { "name": "admin", "description": "Can use every back-office endpoint" },
+      { "name": "client", "description": "A client, who can use their own loans" }
     ]
   },
   "clients": [
@@ -36,6 +44,15 @@
       "standardFlowEnabled": false,
       "directAccessGrantsEnabled": false,
       "serviceAccountsEnabled": true
+    },
+    {
+      "clientId": "back-office",
+      "secret": "back-office-secret",
+      "publicClient": false,
+      "standardFlowEnabled": false,
+      "directAccessGrantsEnabled": false,
+      "serviceAccountsEnabled": true,
+      "defaultClientScopes": ["basic", "roles", "kc-admin-api"]
     }
   ],
   "users": [
@@ -63,6 +80,12 @@
       "enabled": true,
       "serviceAccountClientId": "acceptance-test",
       "realmRoles": ["admin"]
+    },
+    {
+      "username": "service-account-back-office",
+      "enabled": true,
+      "serviceAccountClientId": "back-office",
+      "clientRoles": { "realm-management": ["manage-users", "view-realm"] }
     }
   ]
 }
