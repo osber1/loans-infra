@@ -1,0 +1,66 @@
+{
+  "realm": "loans",
+  "enabled": true,
+  "sslRequired": "none",
+  "accessCodeLifespan": 300,
+  "accessTokenLifespan": 300,
+  "roles": {
+    "realm": [
+      { "name": "admin", "description": "Can use every back-office endpoint" }
+    ]
+  },
+  "clients": [
+    {
+      "clientId": "loans-web",
+      "name": "Loans",
+      "publicClient": true,
+      "standardFlowEnabled": true,
+      "implicitFlowEnabled": false,
+      "directAccessGrantsEnabled": false,
+      "redirectUris": [
+        "http://localhost:8080/swagger-ui/oauth2-redirect.html",
+        "http://localhost:8080/login-demo.html"
+      ],
+      "webOrigins": ["http://localhost:8080"],
+      "attributes": {
+        "pkce.code.challenge.method": "S256",
+        "post.logout.redirect.uris": "http://localhost:8080/login-demo.html"
+      }
+    },
+    {
+      "clientId": "acceptance-test",
+      "secret": "acceptance-test-secret",
+      "publicClient": false,
+      "standardFlowEnabled": false,
+      "directAccessGrantsEnabled": false,
+      "serviceAccountsEnabled": true
+    }
+  ],
+  "users": [
+    {
+      "username": "admin",
+      "enabled": true,
+      "email": "admin@osber.com",
+      "emailVerified": true,
+      "firstName": "Loans",
+      "lastName": "Admin",
+      "credentials": [{ "type": "password", "value": "admin" }],
+      "realmRoles": ["admin"]
+    },
+    {
+      "username": "guest",
+      "enabled": true,
+      "email": "guest@osber.com",
+      "emailVerified": true,
+      "firstName": "Loans",
+      "lastName": "Guest",
+      "credentials": [{ "type": "password", "value": "guest" }]
+    },
+    {
+      "username": "service-account-acceptance-test",
+      "enabled": true,
+      "serviceAccountClientId": "acceptance-test",
+      "realmRoles": ["admin"]
+    }
+  ]
+}

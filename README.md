@@ -16,6 +16,7 @@ Docker Compose, Kubernetes, Helm and Argo CD setups for the [loans](https://gith
 | [Vault](http://localhost:8200)                                   | [Vault](http://vault.osber.io)                                           |
 | [Prometheus](http://localhost:9090)                              | [Prometheus](http://prometheus.osber.io)                                 |
 | [Grafana](http://localhost:3000)                                 | [Grafana](http://grafana.osber.io)                                       |
+| [Keycloak](http://localhost:8180)                                |                                                                          |
 |                                                                  | [Argo CD](http://argocd.osber.io)                                        |
 
 ## Logins
@@ -26,9 +27,14 @@ Docker Compose, Kubernetes, Helm and Argo CD setups for the [loans](https://gith
 | Vault    | Token `super-secret-token`                                                                  |
 | RabbitMQ | `guest` / `guest`                                                                           |
 | Grafana  | `admin` / `admin`; no login with the plain manifests or Argo CD                             |
+| Keycloak | `admin` / `admin`                                                                           |
 | Argo CD  | `admin`, and the password `start-argocd.sh` prints                                          |
 
 To see the database in pgAdmin, add a server with the host `postgres`, username `root` and password `root`.
+
+The loans services have their own users in Keycloak's `loans` realm: `admin` / `admin`, and `guest` / `guest` without any
+rights. The realm comes from `shared/keycloak/loans-realm.json`. Changes made in Keycloak are lost when its container is
+recreated.
 
 ## Startup
 
