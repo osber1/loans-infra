@@ -19,6 +19,15 @@ configMapGenerator:
   - name: keycloak-realm
     files:
       - keycloak/loans-realm.json
+  - name: keycloak-email-theme
+    files:
+      - keycloak/email-theme/theme.properties
+      - keycloak/email-theme/messages/messages_en.properties
+      - html-layout.ftl=keycloak/email-theme/html/layout.ftl
+      - html-executeActions.ftl=keycloak/email-theme/html/executeActions.ftl
+      - html-password-reset.ftl=keycloak/email-theme/html/password-reset.ftl
+      - text-executeActions.ftl=keycloak/email-theme/text/executeActions.ftl
+      - text-password-reset.ftl=keycloak/email-theme/text/password-reset.ftl
   - name: rabbitmq-definitions
     files:
       - rabbitmq/definitions.json

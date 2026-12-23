@@ -113,6 +113,7 @@ services:
       KC_DB_SCHEMA: keycloak
     volumes:
       - ../shared/keycloak:/opt/keycloak/data/import:ro
+      - ../shared/keycloak/email-theme:/opt/keycloak/themes/loans/email:ro
     ports:
       - "8180:8080"
     depends_on:
