@@ -36,9 +36,9 @@ The loans services have their own users in Keycloak's `loans` realm: `admin` / `
 rights. A client gets a login when they activate their account. Users can't change their name or email in Keycloak.
 
 The realm comes from `shared/keycloak/loans-realm.json`, which is read only when the realm doesn't exist yet. To start over
-with that file, which **deletes the client logins** and every other change made in Keycloak:
+with that file, which **deletes the client logins**, run this from the `scripts` folder:
 
-* Docker keeps Keycloak's data in PostgreSQL. From the `scripts` folder:
+* Docker:
 
   ```shell
   docker stop keycloak
@@ -46,8 +46,13 @@ with that file, which **deletes the client logins** and every other change made 
   ./start-infra.sh
   ```
 
-* Kubernetes keeps it in the container, so every restart loses it. To start over, run
-  `kubectl rollout restart -n loans deployment/keycloak`. This is also needed after a change in the realm file.
+* Kubernetes (with Argo CD, leave out the first line):
+
+  ```shell
+  kubectl apply -k ../shared
+  kubectl exec -n loans service/postgres -- psql -U root -d loans -c 'DROP SCHEMA keycloak CASCADE'
+  kubectl rollout restart -n loans deployment/keycloak
+  ```
 
 ## Startup
 
