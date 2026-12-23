@@ -795,6 +795,7 @@
       "id": 11,
       "title": "Response time",
       "type": "timeseries",
+      "description": "95% of requests are faster than p95",
       "datasource": {
         "type": "prometheus",
         "uid": "veryuniqueuid"
@@ -812,8 +813,8 @@
             "uid": "veryuniqueuid"
           },
           "editorMode": "code",
-          "expr": "sum by (application) (rate(http_server_requests_seconds_sum{application=~\"back-office|risk-checker|notification-service\"}[$__rate_interval])) / sum by (application) (rate(http_server_requests_seconds_count{application=~\"back-office|risk-checker|notification-service\"}[$__rate_interval])) >= 0",
-          "legendFormat": "{{application}} average",
+          "expr": "histogram_quantile(0.95, sum by (application, le) (rate(http_server_requests_seconds_bucket{application=~\"back-office|risk-checker|notification-service\"}[$__rate_interval]))) >= 0",
+          "legendFormat": "{{application}} p95",
           "refId": "A",
           "range": true
         },
