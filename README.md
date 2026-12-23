@@ -33,8 +33,21 @@ Docker Compose, Kubernetes, Helm and Argo CD setups for the [loans](https://gith
 To see the database in pgAdmin, add a server with the host `postgres`, username `root` and password `root`.
 
 The loans services have their own users in Keycloak's `loans` realm: `admin` / `admin`, and `guest` / `guest` without any
-rights. The realm comes from `shared/keycloak/loans-realm.json`. Changes made in Keycloak are lost when its container or
-pod is replaced.
+rights. A client gets a login when they activate their account.
+
+The realm comes from `shared/keycloak/loans-realm.json`, which is read only when the realm doesn't exist yet. To start over
+with that file, which **deletes the client logins** and every other change made in Keycloak:
+
+* Docker keeps Keycloak's data in PostgreSQL. From the `scripts` folder:
+
+  ```shell
+  docker stop keycloak
+  docker exec postgres psql -U root -d loans -c 'DROP SCHEMA keycloak CASCADE'
+  ./start-infra.sh
+  ```
+
+* Kubernetes keeps it in the pod, so it's also lost whenever the pod is replaced. To do that yourself, run
+  `kubectl rollout restart -n loans deployment/keycloak`.
 
 ## Startup
 

@@ -30,6 +30,11 @@ services:
       - postgres:/data/postgres
     ports:
       - "5432:5432"
+    healthcheck:
+      # Over TCP, because the server that fills an empty volume listens only on a socket
+      test: ["CMD", "pg_isready", "-h", "localhost", "-U", "root", "-d", "loans"]
+      interval: 2s
+      retries: 30
     restart: unless-stopped
 
   pgadmin:
@@ -83,6 +88,17 @@ services:
       - "8200:8200"
     restart: unless-stopped
 
+  # Keycloak doesn't create its schema, and fails without it
+  keycloak-schema:
+    container_name: keycloak-schema
+    image: postgres:19.0-alpine
+    command: ["psql", "-h", "postgres", "-U", "root", "-d", "loans", "-c", "CREATE SCHEMA IF NOT EXISTS keycloak"]
+    environment:
+      PGPASSWORD: root
+    depends_on:
+      postgres:
+        condition: service_healthy
+
   keycloak:
     container_name: keycloak
     image: quay.io/keycloak/keycloak:26.8.4
@@ -92,10 +108,18 @@ services:
       KC_BOOTSTRAP_ADMIN_PASSWORD: admin
       # Tokens name this address as their issuer, also when a container asks for them
       KC_HOSTNAME: http://localhost:8180
+      KC_DB: postgres
+      KC_DB_URL: jdbc:postgresql://postgres:5432/loans
+      KC_DB_USERNAME: root
+      KC_DB_PASSWORD: root
+      KC_DB_SCHEMA: keycloak
     volumes:
       - ../shared/keycloak:/opt/keycloak/data/import:ro
     ports:
       - "8180:8080"
+    depends_on:
+      keycloak-schema:
+        condition: service_completed_successfully
     restart: unless-stopped
 
   prometheus:

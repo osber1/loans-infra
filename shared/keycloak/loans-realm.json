@@ -4,9 +4,12 @@
   "sslRequired": "none",
   "accessCodeLifespan": 300,
   "accessTokenLifespan": 300,
+  "resetPasswordAllowed": true,
+  "smtpServer": { "host": "mailpit", "port": "1025", "from": "no-reply@osber.com" },
   "roles": {
     "realm": [
-      { "name": "admin", "description": "Can use every back-office endpoint" }
+      { "name": "admin", "description": "Can use every back-office endpoint" },
+      { "name": "client", "description": "A client, who can use their own loans" }
     ]
   },
   "clients": [
@@ -36,6 +39,15 @@
       "standardFlowEnabled": false,
       "directAccessGrantsEnabled": false,
       "serviceAccountsEnabled": true
+    },
+    {
+      "clientId": "back-office",
+      "secret": "back-office-secret",
+      "publicClient": false,
+      "standardFlowEnabled": false,
+      "directAccessGrantsEnabled": false,
+      "serviceAccountsEnabled": true,
+      "defaultClientScopes": ["basic", "roles", "kc-admin-api"]
     }
   ],
   "users": [
@@ -63,6 +75,12 @@
       "enabled": true,
       "serviceAccountClientId": "acceptance-test",
       "realmRoles": ["admin"]
+    },
+    {
+      "username": "service-account-back-office",
+      "enabled": true,
+      "serviceAccountClientId": "back-office",
+      "clientRoles": { "realm-management": ["manage-users", "view-realm"] }
     }
   ]
 }
