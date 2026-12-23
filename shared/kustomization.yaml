@@ -16,6 +16,9 @@ configMapGenerator:
   - name: grafana-alerting
     files:
       - grafana/alerting/alerting.yml
+  - name: keycloak-realm
+    files:
+      - keycloak/loans-realm.json
   - name: rabbitmq-definitions
     files:
       - rabbitmq/definitions.json

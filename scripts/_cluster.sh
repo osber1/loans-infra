@@ -80,7 +80,7 @@ seed() {
 
 wait_for_services() {
   local service
-  for service in back-office risk-checker notification-service; do
+  for service in keycloak back-office risk-checker notification-service; do
     kubectl rollout status -n loans "deployment/$service" --timeout=5m
   done
 }

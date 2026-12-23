@@ -11,6 +11,7 @@ services=(
 "pgadmin.osber.io"
 "mailpit.osber.io"
 "grafana.osber.io"
+"keycloak.osber.io"
 "argocd.osber.io"
 )
 
