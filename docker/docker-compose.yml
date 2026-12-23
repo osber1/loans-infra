@@ -31,7 +31,6 @@ services:
     ports:
       - "5432:5432"
     healthcheck:
-      # Over TCP, because the server that fills an empty volume listens only on a socket
       test: ["CMD", "pg_isready", "-h", "localhost", "-U", "root", "-d", "loans"]
       interval: 2s
       retries: 30
@@ -88,7 +87,6 @@ services:
       - "8200:8200"
     restart: unless-stopped
 
-  # Keycloak doesn't create its schema, and fails without it
   keycloak-schema:
     container_name: keycloak-schema
     image: postgres:19.0-alpine
