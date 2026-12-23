@@ -35,9 +35,8 @@ To see the database in pgAdmin, add a server with the host `postgres`, username 
 The loans services have their own users in Keycloak's `loans` realm: `admin` / `admin`, and `guest` / `guest` without any
 rights. A client gets a login when they activate their account. Users can't change their name or email in Keycloak.
 
-Every setup keeps Keycloak's data in PostgreSQL, so logins survive a restart. The realm comes from
-`shared/keycloak/loans-realm.json`, which is read only when the realm doesn't exist yet. To start over with that file, which
-**deletes the client logins** and every other change made in Keycloak, run this from the `scripts` folder:
+The realm comes from `shared/keycloak/loans-realm.json`, which is read only when the realm doesn't exist yet. To start over
+with that file, which **deletes the client logins**, run this from the `scripts` folder:
 
 * Docker:
 
@@ -47,7 +46,7 @@ Every setup keeps Keycloak's data in PostgreSQL, so logins survive a restart. Th
   ./start-infra.sh
   ```
 
-* Kubernetes, in every setup. With Argo CD, leave out the first line: it uses the file from `main`.
+* Kubernetes (with Argo CD, leave out the first line):
 
   ```shell
   kubectl apply -k ../shared

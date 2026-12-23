@@ -1,5 +1,4 @@
 image: quay.io/keycloak/keycloak:26.8.4
-postgresImage: postgres:19.0
 
 ingress:
   hostname: keycloak.osber.io

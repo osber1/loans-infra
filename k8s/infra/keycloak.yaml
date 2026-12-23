@@ -21,18 +21,7 @@ spec:
       initContainers:
         - name: keycloak-schema
           image: postgres:19.0-alpine
-          command: ["psql", "-h", "postgres", "-d", "loans", "-c", "CREATE SCHEMA IF NOT EXISTS keycloak"]
-          env:
-            - name: PGUSER
-              valueFrom:
-                secretKeyRef:
-                  name: postgres-secret
-                  key: postgres_user
-            - name: PGPASSWORD
-              valueFrom:
-                secretKeyRef:
-                  name: postgres-secret
-                  key: postgres_password
+          command: ["psql", "postgresql://root:root@postgres/loans", "-c", "CREATE SCHEMA IF NOT EXISTS keycloak"]
       containers:
         - name: keycloak
           image: quay.io/keycloak/keycloak:26.8.4
@@ -50,15 +39,9 @@ spec:
             - name: KC_DB_URL
               value: jdbc:postgresql://postgres:5432/loans
             - name: KC_DB_USERNAME
-              valueFrom:
-                secretKeyRef:
-                  name: postgres-secret
-                  key: postgres_user
+              value: root
             - name: KC_DB_PASSWORD
-              valueFrom:
-                secretKeyRef:
-                  name: postgres-secret
-                  key: postgres_password
+              value: root
             - name: KC_DB_SCHEMA
               value: keycloak
           ports:

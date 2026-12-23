@@ -19,19 +19,8 @@ spec:
     spec:
       initContainers:
         - name: keycloak-schema
-          image: {{ .Values.postgresImage }}
-          command: ["psql", "-h", "postgres", "-d", "loans", "-c", "CREATE SCHEMA IF NOT EXISTS keycloak"]
-          env:
-            - name: PGUSER
-              valueFrom:
-                secretKeyRef:
-                  name: postgres
-                  key: POSTGRES_USER
-            - name: PGPASSWORD
-              valueFrom:
-                secretKeyRef:
-                  name: postgres
-                  key: POSTGRES_PASSWORD
+          image: postgres:19.0
+          command: ["psql", "postgresql://root:root@postgres/loans", "-c", "CREATE SCHEMA IF NOT EXISTS keycloak"]
       containers:
         - name: keycloak
           image: {{ .Values.image }}
@@ -49,15 +38,9 @@ spec:
             - name: KC_DB_URL
               value: jdbc:postgresql://postgres:5432/loans
             - name: KC_DB_USERNAME
-              valueFrom:
-                secretKeyRef:
-                  name: postgres
-                  key: POSTGRES_USER
+              value: root
             - name: KC_DB_PASSWORD
-              valueFrom:
-                secretKeyRef:
-                  name: postgres
-                  key: POSTGRES_PASSWORD
+              value: root
             - name: KC_DB_SCHEMA
               value: keycloak
           ports:
