@@ -33,7 +33,7 @@ Docker Compose, Kubernetes, Helm and Argo CD setups for the [loans](https://gith
 To see the database in pgAdmin, add a server with the host `postgres`, username `root` and password `root`.
 
 The loans services have their own users in Keycloak's `loans` realm: `admin` / `admin`, and `guest` / `guest` without any
-rights. A client gets a login when they activate their account.
+rights. A client gets a login when they activate their account. Users can't change their name or email in Keycloak.
 
 The realm comes from `shared/keycloak/loans-realm.json`, which is read only when the realm doesn't exist yet. To start over
 with that file, which **deletes the client logins** and every other change made in Keycloak:
