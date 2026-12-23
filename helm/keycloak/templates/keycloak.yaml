@@ -6,6 +6,8 @@ metadata:
     app: keycloak
 spec:
   replicas: 1
+  strategy:
+    type: Recreate
   selector:
     matchLabels:
       app: keycloak
@@ -15,6 +17,21 @@ spec:
         app: keycloak
         sidecar.istio.io/inject: "false"
     spec:
+      initContainers:
+        - name: keycloak-schema
+          image: {{ .Values.postgresImage }}
+          command: ["psql", "-h", "postgres", "-d", "loans", "-c", "CREATE SCHEMA IF NOT EXISTS keycloak"]
+          env:
+            - name: PGUSER
+              valueFrom:
+                secretKeyRef:
+                  name: postgres
+                  key: POSTGRES_USER
+            - name: PGPASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: postgres
+                  key: POSTGRES_PASSWORD
       containers:
         - name: keycloak
           image: {{ .Values.image }}
@@ -27,6 +44,22 @@ spec:
             # Tokens name this address as their issuer, also when a pod asks for them
             - name: KC_HOSTNAME
               value: http://{{ .Values.ingress.hostname }}
+            - name: KC_DB
+              value: postgres
+            - name: KC_DB_URL
+              value: jdbc:postgresql://postgres:5432/loans
+            - name: KC_DB_USERNAME
+              valueFrom:
+                secretKeyRef:
+                  name: postgres
+                  key: POSTGRES_USER
+            - name: KC_DB_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: postgres
+                  key: POSTGRES_PASSWORD
+            - name: KC_DB_SCHEMA
+              value: keycloak
           ports:
             - name: http
               containerPort: 8080
