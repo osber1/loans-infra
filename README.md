@@ -34,6 +34,7 @@ To see the database in pgAdmin, add a server with the host `postgres`, username 
 
 The loans services have their own users in Keycloak's `loans` realm: `admin` / `admin`, and `guest` / `guest` without any
 rights. A client gets a login when they activate their account. Users can't change their name or email in Keycloak.
+After 5 wrong passwords in a row a login is locked for a minute, and longer after more, but the login page doesn't say so.
 
 The realm comes from `shared/keycloak/loans-realm.json`, which is read only when the realm doesn't exist yet. To start over
 with that file, which **deletes the client logins**, run this from the `scripts` folder:
