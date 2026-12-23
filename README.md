@@ -81,6 +81,7 @@ the Tempo container or pod is replaced.
 
 * Only incoming HTTP requests start a trace, so scheduled tasks don't. `/actuator` requests, such as health checks and metric
   scrapes, aren't traced or counted in the HTTP request metrics.
+* Database queries are the spans named `query`. Their SQL is in the `jdbc.query[0]` attribute, without the values.
 * RabbitMQ traffic isn't HTTP, so only the applications report spans for it.
 * With Istio (`./start-k8s.sh`) a trace also has the proxies' spans, listed as `back-office.loans` and so on, and
   `istioctl dashboard kiali` shows the traces of each service.
