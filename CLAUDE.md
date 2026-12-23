@@ -33,10 +33,11 @@ There is no CI. Start each setup you changed, then run the acceptance test from 
 
 ```shell
 ./gradlew :acceptance-tests:acceptanceTest \
-  -Pacceptance.baseUri=http://back-office.osber.io -Pacceptance.mailpitUri=http://mailpit.osber.io
+  -Pacceptance.baseUri=http://back-office.osber.io -Pacceptance.mailpitUri=http://mailpit.osber.io \
+  -Pacceptance.keycloakUri=none
 ```
 
-For Docker, leave out both `-P` options. The scripts refuse to run against a cluster that doesn't look local; don't work
+For Docker, leave out the `-P` options. The scripts refuse to run against a cluster that doesn't look local; don't work
 around that.
 
 After the acceptance test, check the traces with `scripts/check_traces.sh <tempo-url>`, which needs `jq` and takes about a
