@@ -11,7 +11,7 @@ See [README.md](README.md) for the scripts, addresses and logins. The services a
 | `k8s/infra`, `k8s/services` | The plain manifests and Argo CD                                         |
 | `k8s/istio`                 | Istio's add-ons and tracing, only with the plain manifests              |
 | `helm`                      | Values and local charts for the Helm setup                              |
-| `shared`                    | Grafana's dashboards and alerts and RabbitMQ's definitions, every setup |
+| `shared`                    | Grafana, RabbitMQ and Keycloak settings. Only Docker has Keycloak       |
 | `argo-cd-applications`      | Argo CD applications, which install from `main` on GitHub               |
 
 ## Gotchas
