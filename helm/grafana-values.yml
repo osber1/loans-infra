@@ -11,6 +11,18 @@ ingress:
   hosts:
     - grafana.osber.io
 
+env:
+  GF_SERVER_ROOT_URL: http://grafana.osber.io
+  GF_SMTP_ENABLED: "true"
+  GF_SMTP_HOST: mailpit.loans:1025
+  GF_SMTP_FROM_ADDRESS: grafana@osber.com
+
+extraConfigmapMounts:
+  - name: grafana-alerting
+    configMap: grafana-alerting
+    mountPath: /etc/grafana/provisioning/alerting
+    readOnly: true
+
 dashboardProviders:
   dashboardproviders.yaml:
     apiVersion: 1

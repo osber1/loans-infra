@@ -11,7 +11,11 @@ configMapGenerator:
     files:
       - grafana/dashboards/dashboard.yml
       - grafana/dashboards/jvm-micrometer.json
+      - grafana/dashboards/loans-overview.json
       - grafana/dashboards/spring-boot.json
+  - name: grafana-alerting
+    files:
+      - grafana/alerting/alerting.yml
   - name: rabbitmq-definitions
     files:
       - rabbitmq/definitions.json
