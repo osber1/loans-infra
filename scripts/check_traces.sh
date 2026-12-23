@@ -58,9 +58,9 @@ bad_spans() {
        then "FAIL: actuator span: \($where)" else empty end),
       (if any(.attributes[]?; .key == "http.url" and (.value.stringValue // "" | test("^https?://vault[.]loans[.]svc[.]cluster[.]local:8200/")))
        then "FAIL: Vault span: \($where)" else empty end),
-      (if (.parentSpanId // "") == "" and (.name | startswith("task "))
+      (if (.parentSpanId // "") == "" and (.name | startswith("task ") or . == "query")
        then "FAIL: trace started by the scheduler: \($where)" else empty end),
-      (if any(.. | strings; test("token=(?!REDACTED(&|$))|\\[token\\] with value \\[(?!REDACTED\\])"))
+      (if any(.. | strings; test("token=(?!REDACTED(&|$)|\\?)|\\[token\\] with value \\[(?!REDACTED\\])"))
        then "FAIL: unredacted token: \($where)" else empty end)
     end'
 }
